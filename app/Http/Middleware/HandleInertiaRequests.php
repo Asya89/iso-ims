@@ -55,6 +55,13 @@ class HandleInertiaRequests extends Middleware
                     'slug' => $currentOrganization->slug,
                 ] : null,
                 'role' => $currentOrganization ? $user?->roleIn($currentOrganization)?->value : null,
+                'can' => $user && $currentOrganization ? [
+                    'update' => $user->can('update', $currentOrganization),
+                    'manageMembers' => $user->can('manageMembers', $currentOrganization),
+                    'manageModules' => $user->can('manageModules', $currentOrganization),
+                    'audit' => $user->can('audit', $currentOrganization),
+                    'settings' => $user->can('viewSettings', $currentOrganization),
+                ] : null,
                 'modules' => $currentOrganization
                     ? $currentOrganization->activeStandards()
                         ->orderBy('name')

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\MembershipStatus;
 use App\Enums\OrganizationStatus;
 use App\Enums\StandardActivationStatus;
 use Database\Factories\OrganizationFactory;
@@ -30,6 +31,11 @@ class Organization extends Model
     public function memberships(): HasMany
     {
         return $this->hasMany(OrganizationMembership::class);
+    }
+
+    public function activeMemberships(): HasMany
+    {
+        return $this->memberships()->where('status', MembershipStatus::Active);
     }
 
     public function users(): BelongsToMany

@@ -18,12 +18,21 @@ export type AuthModule = {
     title: string;
 };
 
+export type AuthPermissions = {
+    update: boolean;
+    manageMembers: boolean;
+    manageModules: boolean;
+    audit: boolean;
+    settings: boolean;
+};
+
 export type SharedPageProps = {
     name: string;
     auth: {
         user: AuthUser | null;
         organization: AuthOrganization | null;
         role: string | null;
+        can: AuthPermissions | null;
         modules: AuthModule[];
         organizations: AuthOrganization[];
     };

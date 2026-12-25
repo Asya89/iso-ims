@@ -17,6 +17,10 @@ class DashboardController extends Controller
 
         $this->authorize('view', $organization);
 
+        $standards = $organization->activeStandards()
+            ->orderBy('name')
+            ->get(['standards.id', 'standards.code', 'standards.name', 'standards.title']);
+
         return Inertia::render('Dashboard', [
             'organization' => [
                 'id' => $organization->id,
@@ -24,14 +28,17 @@ class DashboardController extends Controller
                 'slug' => $organization->slug,
             ],
             'role' => $request->user()->roleIn($organization)?->value,
-            'standards' => $organization->activeStandards()
-                ->orderBy('name')
-                ->get(['standards.id', 'standards.code', 'standards.name', 'standards.title']),
+            'standards' => $standards,
+            'stats' => [
+                'members' => $organization->activeMemberships()->count(),
+                'activeModules' => $standards->count(),
+            ],
             'can' => [
                 'update' => $request->user()->can('update', $organization),
                 'manageMembers' => $request->user()->can('manageMembers', $organization),
                 'manageModules' => $request->user()->can('manageModules', $organization),
                 'audit' => $request->user()->can('audit', $organization),
+                'settings' => $request->user()->can('viewSettings', $organization),
             ],
         ]);
     }

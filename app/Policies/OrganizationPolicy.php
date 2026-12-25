@@ -55,4 +55,9 @@ class OrganizationPolicy
             MembershipRole::Auditor,
         ]);
     }
+
+    public function viewSettings(User $user, Organization $organization): bool
+    {
+        return $this->update($user, $organization);
+    }
 }
