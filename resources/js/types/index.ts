@@ -25,6 +25,7 @@ export type AuthPermissions = {
     audit: boolean;
     settings: boolean;
     manageDocuments: boolean;
+    manageTasks: boolean;
 };
 
 export type SharedPageProps = {
@@ -36,5 +37,6 @@ export type SharedPageProps = {
         can: AuthPermissions | null;
         modules: AuthModule[];
         organizations: AuthOrganization[];
+        unreadNotifications: number;
     };
 };

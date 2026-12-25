@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 #[Fillable(['name', 'slug', 'status'])]
 class Organization extends Model
@@ -46,6 +47,86 @@ class Organization extends Model
     public function registerTemplateConfigs(): HasMany
     {
         return $this->hasMany(OrganizationRegisterTemplate::class);
+    }
+
+    public function iso22000RegisterRecords(): HasMany
+    {
+        return $this->hasMany(Iso22000RegisterRecord::class);
+    }
+
+    public function iso22000RegisterTemplateConfigs(): HasMany
+    {
+        return $this->hasMany(Iso22000OrganizationRegisterTemplate::class);
+    }
+
+    public function iso22000Hazards(): HasMany
+    {
+        return $this->hasMany(Iso22000Hazard::class);
+    }
+
+    public function iso22000HazardCriterion(): HasOne
+    {
+        return $this->hasOne(Iso22000HazardCriterion::class);
+    }
+
+    public function iso22000AuditPrograms(): HasMany
+    {
+        return $this->hasMany(Iso22000AuditProgram::class);
+    }
+
+    public function iso22000Audits(): HasMany
+    {
+        return $this->hasMany(Iso22000Audit::class);
+    }
+
+    public function iso22000Capas(): HasMany
+    {
+        return $this->hasMany(Iso22000Capa::class);
+    }
+
+    public function iso27001RegisterRecords(): HasMany
+    {
+        return $this->hasMany(Iso27001RegisterRecord::class);
+    }
+
+    public function iso27001RegisterTemplateConfigs(): HasMany
+    {
+        return $this->hasMany(Iso27001OrganizationRegisterTemplate::class);
+    }
+
+    public function iso27001Risks(): HasMany
+    {
+        return $this->hasMany(Iso27001Risk::class);
+    }
+
+    public function iso27001RiskCriterion(): HasOne
+    {
+        return $this->hasOne(Iso27001RiskCriterion::class);
+    }
+
+    public function iso27001AuditPrograms(): HasMany
+    {
+        return $this->hasMany(Iso27001AuditProgram::class);
+    }
+
+    public function iso27001Audits(): HasMany
+    {
+        return $this->hasMany(Iso27001Audit::class);
+    }
+
+    public function iso27001Capas(): HasMany
+    {
+        return $this->hasMany(Iso27001Capa::class);
+    }
+
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
+    public function appNotifications(): HasMany
+    {
+        return $this->hasMany(AppNotification::class);
     }
 
     public function activeMemberships(): HasMany

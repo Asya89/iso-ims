@@ -131,7 +131,7 @@ class DashboardTest extends TestCase
             ->withSession([CurrentOrganization::SESSION_KEY => $organization->id])
             ->get('/tasks')
             ->assertOk()
-            ->assertInertia(fn ($page) => $page->component('Tasks'));
+            ->assertInertia(fn ($page) => $page->component('Tasks/Index'));
 
         $this->actingAs($member)
             ->withSession([CurrentOrganization::SESSION_KEY => $organization->id])

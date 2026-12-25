@@ -21,9 +21,22 @@ export default function AppLayout({ children }: AppLayoutProps) {
         { href: '/dashboard', label: 'Dashboard' },
         { href: '/modules', label: 'ISO Modules' },
         { href: '/documents', label: 'Documents' },
-        { href: '/registers', label: 'Registers' },
         { href: '/tasks', label: 'Tasks' },
     ];
+
+    if (auth.modules.some((module) => module.code === 'ISO_22000')) {
+        navItems.push({ href: '/iso-22000/registers', label: 'ISO 22000 Registers' });
+        navItems.push({ href: '/iso-22000/hazards', label: 'ISO 22000 Hazards' });
+        navItems.push({ href: '/iso-22000/audits', label: 'ISO 22000 Audits' });
+        navItems.push({ href: '/iso-22000/capa', label: 'ISO 22000 CAPA' });
+    }
+
+    if (auth.modules.some((module) => module.code === 'ISO_IEC_27001')) {
+        navItems.push({ href: '/iso-27001/registers', label: 'ISO/IEC 27001 Registers' });
+        navItems.push({ href: '/iso-27001/risks', label: 'ISO/IEC 27001 Risks' });
+        navItems.push({ href: '/iso-27001/audits', label: 'ISO/IEC 27001 Audits' });
+        navItems.push({ href: '/iso-27001/capa', label: 'ISO/IEC 27001 CAPA' });
+    }
 
     if (auth.can?.audit) {
         navItems.push({ href: '/audits', label: 'Audits' });
@@ -122,6 +135,10 @@ export default function AppLayout({ children }: AppLayoutProps) {
                                 </div>
 
                                 <div className="flex items-center gap-3 text-sm">
+                                    <Link href="/notifications" className="text-teal-800">
+                                        Notifications
+                                        {auth.unreadNotifications > 0 ? ` (${auth.unreadNotifications})` : ''}
+                                    </Link>
                                     <Link href="/organizations" className="text-teal-800">
                                         Organizations
                                     </Link>

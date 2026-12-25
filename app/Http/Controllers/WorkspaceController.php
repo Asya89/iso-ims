@@ -9,14 +9,27 @@ use Inertia\Response;
 
 class WorkspaceController extends Controller
 {
-    public function tasks(Request $request, CurrentOrganization $currentOrganization): Response
-    {
-        return $this->placeholder($request, $currentOrganization, 'Tasks', 'Tasks', 'view');
-    }
-
     public function audits(Request $request, CurrentOrganization $currentOrganization): Response
     {
-        return $this->placeholder($request, $currentOrganization, 'Audits', 'Audits', 'audit');
+        $organization = $currentOrganization->get($request->user());
+
+        abort_unless($organization !== null, 403);
+
+        $this->authorize('audit', $organization);
+
+        return Inertia::render('Audits', [
+            'organization' => [
+                'id' => $organization->id,
+                'name' => $organization->name,
+            ],
+            'modules' => $organization->activeStandards()
+                ->orderBy('name')
+                ->get(['standards.code', 'standards.name'])
+                ->map(fn ($standard) => [
+                    'code' => $standard->code,
+                    'name' => $standard->name,
+                ]),
+        ]);
     }
 
     public function settings(Request $request, CurrentOrganization $currentOrganization): Response

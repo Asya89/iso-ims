@@ -29,9 +29,38 @@ export default function Show({ organization, standard }: ShowProps) {
                     This module is active for the current organization. Register templates for this standard are available when the module is active.
                 </p>
                 <div className="mt-6 flex flex-wrap gap-4">
-                    <Link href="/registers/templates" className="text-sm text-teal-800">
-                        View register templates
-                    </Link>
+                    {standard.code === 'ISO_22000' ? (
+                        <>
+                            <Link href="/iso-22000/registers/templates" className="text-sm text-teal-800">
+                                ISO 22000 register templates
+                            </Link>
+                            <Link href="/iso-22000/hazards" className="text-sm text-teal-800">
+                                ISO 22000 hazard analysis
+                            </Link>
+                            <Link href="/iso-22000/audits" className="text-sm text-teal-800">
+                                ISO 22000 internal audits
+                            </Link>
+                            <Link href="/iso-22000/capa" className="text-sm text-teal-800">
+                                ISO 22000 CAPA
+                            </Link>
+                        </>
+                    ) : null}
+                    {standard.code === 'ISO_IEC_27001' ? (
+                        <>
+                            <Link href="/iso-27001/registers/templates" className="text-sm text-teal-800">
+                                ISO/IEC 27001 register templates
+                            </Link>
+                            <Link href="/iso-27001/risks" className="text-sm text-teal-800">
+                                ISO/IEC 27001 risk management
+                            </Link>
+                            <Link href="/iso-27001/audits" className="text-sm text-teal-800">
+                                ISO/IEC 27001 internal audits
+                            </Link>
+                            <Link href="/iso-27001/capa" className="text-sm text-teal-800">
+                                ISO/IEC 27001 CAPA
+                            </Link>
+                        </>
+                    ) : null}
                     <Link href="/modules" className="text-sm text-teal-800">
                         Back to modules
                     </Link>

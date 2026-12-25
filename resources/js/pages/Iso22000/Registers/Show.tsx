@@ -1,0 +1,187 @@
+import { Head, Link, router } from '@inertiajs/react';
+import AppLayout from '@/layouts/AppLayout';
+import type { RegisterField } from '@/pages/Iso22000/Registers/Fields';
+
+type ShowProps = {
+    organization: { id: number; name: string };
+    record: {
+        id: number;
+        record_date: string | null;
+        status: string;
+        revision: number;
+        retain_until: string | null;
+        schema: { fields: RegisterField[] };
+        data: Record<string, unknown>;
+        template: { code: string | null; name: string | null; name_hy: string | null; version: number | null };
+        standard: string | null;
+        responsible_user: string | null;
+        creator: string | null;
+        confirmation: { by: string | null; at: string | null; notice: string } | null;
+        attachments: Array<{ id: number; field_key: string; original_filename: string; revision_number: number }>;
+        revisions: Array<{
+            revision_number: number;
+            status: string;
+            change_summary: string | null;
+            changed_by: string | null;
+            created_at: string | null;
+        }>;
+    };
+    can: {
+        update: boolean;
+        submit: boolean;
+        review: boolean;
+        archive: boolean;
+        export: boolean;
+        download: boolean;
+    };
+};
+
+export default function Show({ organization, record, can }: ShowProps) {
+    return (
+        <AppLayout>
+            <Head title={record.template.code ?? 'Register record'} />
+
+            <section className="space-y-6">
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
+                    <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold text-slate-900">{record.template.name_hy}</h1>
+                            <p className="mt-2 text-sm text-slate-600">
+                                {record.template.code} · ISO 22000 · {record.status} · template v{record.template.version} · revision{' '}
+                                {record.revision}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {can.update ? (
+                                <Link href={`/iso-22000/registers/${record.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
+                                    Edit
+                                </Link>
+                            ) : null}
+                            {can.submit ? (
+                                <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/registers/${record.id}/submit`)}>
+                                    Submit
+                                </button>
+                            ) : null}
+                            {can.review ? (
+                                <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/registers/${record.id}/review`)}>
+                                    Mark reviewed
+                                </button>
+                            ) : null}
+                            {can.archive ? (
+                                <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/registers/${record.id}/archive`)}>
+                                    Archive
+                                </button>
+                            ) : null}
+                            {can.export ? (
+                                <>
+                                    <a href={`/iso-22000/registers/${record.id}/export/pdf`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
+                                        PDF
+                                    </a>
+                                    <a href={`/iso-22000/registers/${record.id}/export/xlsx`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
+                                        Excel
+                                    </a>
+                                </>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
+                        <div>
+                            <dt className="text-slate-500">Record date</dt>
+                            <dd className="font-medium">{record.record_date}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-slate-500">Պատասխանատու անձ</dt>
+                            <dd className="font-medium">{record.responsible_user}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-slate-500">Created by</dt>
+                            <dd className="font-medium">{record.creator}</dd>
+                        </div>
+                        <div>
+                            <dt className="text-slate-500">Retain until</dt>
+                            <dd className="font-medium">{record.retain_until ?? 'Not set'}</dd>
+                        </div>
+                    </dl>
+
+                    {record.confirmation ? (
+                        <p className="mt-4 text-sm text-slate-600">
+                            Confirmed by {record.confirmation.by} at {record.confirmation.at}. {record.confirmation.notice}
+                        </p>
+                    ) : (
+                        <p className="mt-4 text-sm text-slate-500">Authenticated confirmation is not a legally valid electronic signature.</p>
+                    )}
+                </div>
+
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <h2 className="text-lg font-semibold">Դաշտեր</h2>
+                    <dl className="mt-4 space-y-3 text-sm">
+                        {record.schema.fields.map((field) => (
+                            <div key={field.key} className="border border-slate-200 px-3 py-3">
+                                <dt className="text-slate-500">{field.label_hy}</dt>
+                                <dd className="mt-1 font-medium">{formatValue(record.data[field.key])}</dd>
+                            </div>
+                        ))}
+                    </dl>
+                </div>
+
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <h2 className="text-lg font-semibold">Attachments</h2>
+                    {record.attachments.length === 0 ? (
+                        <p className="mt-3 text-sm text-slate-500">No attachments.</p>
+                    ) : (
+                        <ul className="mt-3 space-y-2 text-sm">
+                            {record.attachments.map((attachment) => (
+                                <li key={attachment.id} className="flex items-center justify-between border border-slate-200 px-3 py-2">
+                                    <span>
+                                        {attachment.original_filename} · revision {attachment.revision_number}
+                                    </span>
+                                    {can.download ? (
+                                        <a href={`/iso-22000/registers/${record.id}/attachments/${attachment.id}/download`} className="text-teal-800">
+                                            Download
+                                        </a>
+                                    ) : null}
+                                </li>
+                            ))}
+                        </ul>
+                    )}
+                </div>
+
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <h2 className="text-lg font-semibold">Change history</h2>
+                    <ul className="mt-3 space-y-2 text-sm">
+                        {record.revisions.map((revision) => (
+                            <li key={revision.revision_number} className="border border-slate-200 px-3 py-2">
+                                Revision {revision.revision_number} · {revision.status} · {revision.change_summary} · {revision.changed_by} ·{' '}
+                                {revision.created_at}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        </AppLayout>
+    );
+}
+
+function formatValue(value: unknown): string {
+    if (value === null || value === undefined || value === '') {
+        return '—';
+    }
+
+    if (Array.isArray(value)) {
+        return value.join(', ');
+    }
+
+    if (typeof value === 'object') {
+        const objectValue = value as { value?: unknown; unit?: string; original_filename?: string };
+        if (objectValue.original_filename) {
+            return objectValue.original_filename;
+        }
+        if (objectValue.value !== undefined) {
+            return `${objectValue.value ?? ''} ${objectValue.unit ?? ''}`.trim();
+        }
+    }
+
+    return String(value);
+}

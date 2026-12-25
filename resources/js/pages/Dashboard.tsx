@@ -93,7 +93,26 @@ export default function Dashboard({ organization, role, standards, stats, can }:
                     )}
                 </section>
 
-                <section className="grid gap-4 lg:grid-cols-4">
+                <section className="grid gap-4 lg:grid-cols-3">
+                    <article className="border border-slate-200 bg-white px-5 py-5">
+                        <h2 className="text-base font-semibold text-slate-900">Risk management</h2>
+                        <p className="mt-2 text-sm text-slate-600">Independent hazard and information security risk modules.</p>
+                        <div className="mt-4 flex flex-col gap-2">
+                            {standards.some((standard) => standard.code === 'ISO_22000') ? (
+                                <Link href="/iso-22000/hazards" className="text-sm text-teal-800">
+                                    ISO 22000 hazards
+                                </Link>
+                            ) : null}
+                            {standards.some((standard) => standard.code === 'ISO_IEC_27001') ? (
+                                <Link href="/iso-27001/risks" className="text-sm text-teal-800">
+                                    ISO/IEC 27001 risks
+                                </Link>
+                            ) : null}
+                            {standards.length === 0 ? (
+                                <p className="text-sm text-slate-500">Activate an ISO module to open its risk management.</p>
+                            ) : null}
+                        </div>
+                    </article>
                     <article className="border border-slate-200 bg-white px-5 py-5">
                         <h2 className="text-base font-semibold text-slate-900">Documents</h2>
                         <p className="mt-2 text-sm text-slate-600">Controlled documents for this organization.</p>
@@ -103,34 +122,73 @@ export default function Dashboard({ organization, role, standards, stats, can }:
                     </article>
                     <article className="border border-slate-200 bg-white px-5 py-5">
                         <h2 className="text-base font-semibold text-slate-900">Registers</h2>
-                        <p className="mt-2 text-sm text-slate-600">Configurable ISO register records for active modules.</p>
-                        <Link href="/registers" className="mt-4 inline-block text-sm text-teal-800">
-                            View registers
-                        </Link>
+                        <p className="mt-2 text-sm text-slate-600">Independent register records for active ISO modules.</p>
+                        <div className="mt-4 flex flex-col gap-2">
+                            {standards.some((standard) => standard.code === 'ISO_22000') ? (
+                                <Link href="/iso-22000/registers" className="text-sm text-teal-800">
+                                    ISO 22000 registers
+                                </Link>
+                            ) : null}
+                            {standards.some((standard) => standard.code === 'ISO_IEC_27001') ? (
+                                <Link href="/iso-27001/registers" className="text-sm text-teal-800">
+                                    ISO/IEC 27001 registers
+                                </Link>
+                            ) : null}
+                            {standards.length === 0 ? (
+                                <p className="text-sm text-slate-500">Activate an ISO module to open its registers.</p>
+                            ) : null}
+                        </div>
                     </article>
                     <article className="border border-slate-200 bg-white px-5 py-5">
                         <h2 className="text-base font-semibold text-slate-900">Tasks</h2>
-                        <p className="mt-2 text-sm text-slate-600">Task management is not available yet.</p>
+                        <p className="mt-2 text-sm text-slate-600">Assigned work, deadlines and recurring ISO tasks.</p>
                         <Link href="/tasks" className="mt-4 inline-block text-sm text-teal-800">
                             View tasks
                         </Link>
                     </article>
-                    {can.audit ? (
-                        <article className="border border-slate-200 bg-white px-5 py-5">
-                            <h2 className="text-base font-semibold text-slate-900">Audits</h2>
-                            <p className="mt-2 text-sm text-slate-600">Audit management is not available yet.</p>
-                            <Link href="/audits" className="mt-4 inline-block text-sm text-teal-800">
-                                View audits
-                            </Link>
-                        </article>
-                    ) : (
-                        <article className="border border-slate-200 bg-white px-5 py-5">
-                            <h2 className="text-base font-semibold text-slate-900">Audits</h2>
-                            <p className="mt-2 text-sm text-slate-600">
-                                Audit access is limited to owners, admins and auditors.
-                            </p>
-                        </article>
-                    )}
+                    <article className="border border-slate-200 bg-white px-5 py-5">
+                        <h2 className="text-base font-semibold text-slate-900">Audits</h2>
+                        <p className="mt-2 text-sm text-slate-600">Independent internal audit modules for active ISO standards.</p>
+                        <div className="mt-4 flex flex-col gap-2">
+                            {standards.some((standard) => standard.code === 'ISO_22000') ? (
+                                <Link href="/iso-22000/audits" className="text-sm text-teal-800">
+                                    ISO 22000 audits
+                                </Link>
+                            ) : null}
+                            {standards.some((standard) => standard.code === 'ISO_IEC_27001') ? (
+                                <Link href="/iso-27001/audits" className="text-sm text-teal-800">
+                                    ISO/IEC 27001 audits
+                                </Link>
+                            ) : null}
+                            {can.audit ? (
+                                <Link href="/audits" className="text-sm text-teal-800">
+                                    View audits
+                                </Link>
+                            ) : null}
+                            {standards.length === 0 && !can.audit ? (
+                                <p className="text-sm text-slate-500">Activate an ISO module to open its internal audits.</p>
+                            ) : null}
+                        </div>
+                    </article>
+                    <article className="border border-slate-200 bg-white px-5 py-5">
+                        <h2 className="text-base font-semibold text-slate-900">CAPA</h2>
+                        <p className="mt-2 text-sm text-slate-600">Independent nonconformity and corrective action modules.</p>
+                        <div className="mt-4 flex flex-col gap-2">
+                            {standards.some((standard) => standard.code === 'ISO_22000') ? (
+                                <Link href="/iso-22000/capa" className="text-sm text-teal-800">
+                                    ISO 22000 CAPA
+                                </Link>
+                            ) : null}
+                            {standards.some((standard) => standard.code === 'ISO_IEC_27001') ? (
+                                <Link href="/iso-27001/capa" className="text-sm text-teal-800">
+                                    ISO/IEC 27001 CAPA
+                                </Link>
+                            ) : null}
+                            {standards.length === 0 ? (
+                                <p className="text-sm text-slate-500">Activate an ISO module to open its CAPA records.</p>
+                            ) : null}
+                        </div>
+                    </article>
                 </section>
             </div>
         </AppLayout>

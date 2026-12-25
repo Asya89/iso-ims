@@ -2,9 +2,12 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppNotification;
 use App\Models\Document;
 use App\Models\Organization;
+use App\Models\Task;
 use App\Support\CurrentOrganization;
+use App\Support\TaskNotificationService;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -41,6 +44,10 @@ class HandleInertiaRequests extends Middleware
         $user = $request->user();
         $currentOrganization = app(CurrentOrganization::class)->get($user);
 
+        if ($user && $currentOrganization) {
+            app(TaskNotificationService::class)->syncDeadlineNotifications($currentOrganization, $user);
+        }
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
@@ -63,7 +70,15 @@ class HandleInertiaRequests extends Middleware
                     'audit' => $user->can('audit', $currentOrganization),
                     'settings' => $user->can('viewSettings', $currentOrganization),
                     'manageDocuments' => $user->can('create', [Document::class, $currentOrganization]),
+                    'manageTasks' => $user->can('create', [Task::class, $currentOrganization]),
                 ] : null,
+                'unreadNotifications' => $user && $currentOrganization
+                    ? AppNotification::query()
+                        ->where('organization_id', $currentOrganization->id)
+                        ->where('user_id', $user->id)
+                        ->whereNull('read_at')
+                        ->count()
+                    : 0,
                 'modules' => $currentOrganization
                     ? $currentOrganization->activeStandards()
                         ->orderBy('name')

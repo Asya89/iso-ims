@@ -17,6 +17,8 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(StandardSeeder::class);
         $this->call(RegisterTemplateSeeder::class);
+        $this->call(Iso22000RegisterTemplateSeeder::class);
+        $this->call(Iso27001RegisterTemplateSeeder::class);
 
         // User::factory(10)->create();
 

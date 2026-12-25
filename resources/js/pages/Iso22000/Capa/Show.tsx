@@ -1,0 +1,174 @@
+import { Head, Link, router } from '@inertiajs/react';
+import { useState, type FormEvent } from 'react';
+import AppLayout from '@/layouts/AppLayout';
+
+type ShowProps = {
+    organization: { id: number; name: string };
+    capa: {
+        id: number;
+        source: string;
+        description: string;
+        evidence: string | null;
+        immediate_correction: string | null;
+        containment: string | null;
+        root_cause: string | null;
+        corrective_action_plan: string | null;
+        deadline: string | null;
+        implementation_evidence: string | null;
+        effectiveness_verification: string | null;
+        effectiveness_verified_by: string | null;
+        effectiveness_verified_at: string | null;
+        closure_notes: string | null;
+        closed_by: string | null;
+        closed_at: string | null;
+        status: string;
+        overdue: boolean;
+        revision: number;
+        responsible_user: string | null;
+        creator: string | null;
+        finding: { id: number; description: string; audit_id: number } | null;
+        hazard: { id: number; hazard_name: string } | null;
+        reviews: Array<{
+            revision_number: number;
+            status: string;
+            change_summary: string | null;
+            changed_by: string | null;
+            created_at: string | null;
+        }>;
+    };
+    can: { update: boolean; submit: boolean; verify: boolean; close: boolean };
+};
+
+export default function Show({ organization, capa, can }: ShowProps) {
+    const [verification, setVerification] = useState('');
+    const [closureNotes, setClosureNotes] = useState('');
+
+    function verify(event: FormEvent) {
+        event.preventDefault();
+        router.post(`/iso-22000/capa/${capa.id}/verify`, { effectiveness_verification: verification });
+    }
+
+    function close(event: FormEvent) {
+        event.preventDefault();
+        router.post(`/iso-22000/capa/${capa.id}/close`, { closure_notes: closureNotes });
+    }
+
+    return (
+        <AppLayout>
+            <Head title="ISO 22000 CAPA" />
+
+            <section className="space-y-6">
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
+                    <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                            <h1 className="text-3xl font-semibold text-slate-900">ISO 22000 CAPA</h1>
+                            <p className="mt-2 text-sm text-slate-600">
+                                {capa.source.replaceAll('_', ' ')} · {capa.status.replaceAll('_', ' ')} · revision {capa.revision}
+                                {capa.overdue ? ' · overdue' : ''}
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            {can.update ? (
+                                <Link href={`/iso-22000/capa/${capa.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
+                                    Edit
+                                </Link>
+                            ) : null}
+                            {can.submit ? (
+                                <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/capa/${capa.id}/submit`)}>
+                                    Submit for verification
+                                </button>
+                            ) : null}
+                        </div>
+                    </div>
+
+                    <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
+                        <Item label="Description" value={capa.description} />
+                        <Item label="Evidence" value={capa.evidence} />
+                        <Item label="Immediate correction" value={capa.immediate_correction} />
+                        <Item label="Containment" value={capa.containment} />
+                        <Item label="Root cause analysis" value={capa.root_cause} />
+                        <Item label="Corrective action plan" value={capa.corrective_action_plan} />
+                        <Item label="Responsible person" value={capa.responsible_user} />
+                        <Item label="Deadline" value={capa.deadline} />
+                        <Item label="Implementation evidence" value={capa.implementation_evidence} />
+                        <Item label="Effectiveness verification" value={capa.effectiveness_verification} />
+                        <Item label="Verified by" value={capa.effectiveness_verified_by ? `${capa.effectiveness_verified_by} · ${capa.effectiveness_verified_at}` : null} />
+                        <Item label="Closure approval" value={capa.closed_by ? `${capa.closed_by} · ${capa.closed_at}` : null} />
+                        <Item label="Closure notes" value={capa.closure_notes} />
+                        <Item label="Created by" value={capa.creator} />
+                    </dl>
+
+                    <div className="mt-4 space-y-2 text-sm">
+                        {capa.finding ? (
+                            <p>
+                                Linked audit finding:{' '}
+                                <Link href={`/iso-22000/audits/${capa.finding.audit_id}`} className="text-teal-800">
+                                    #{capa.finding.id} {capa.finding.description}
+                                </Link>
+                            </p>
+                        ) : null}
+                        {capa.hazard ? (
+                            <p>
+                                Linked hazard:{' '}
+                                <Link href={`/iso-22000/hazards/${capa.hazard.id}`} className="text-teal-800">
+                                    {capa.hazard.hazard_name}
+                                </Link>
+                            </p>
+                        ) : null}
+                    </div>
+                </div>
+
+                {can.verify ? (
+                    <form onSubmit={verify} className="border border-slate-200 bg-white px-6 py-6">
+                        <h2 className="text-lg font-semibold">Effectiveness verification</h2>
+                        <textarea
+                            value={verification}
+                            onChange={(event) => setVerification(event.target.value)}
+                            className="mt-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                            rows={3}
+                        />
+                        <button type="submit" className="mt-3 rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
+                            Record verification
+                        </button>
+                    </form>
+                ) : null}
+
+                {can.close ? (
+                    <form onSubmit={close} className="border border-slate-200 bg-white px-6 py-6">
+                        <h2 className="text-lg font-semibold">Closure approval</h2>
+                        <textarea
+                            value={closureNotes}
+                            onChange={(event) => setClosureNotes(event.target.value)}
+                            className="mt-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                            rows={3}
+                        />
+                        <button type="submit" className="mt-3 rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
+                            Approve closure
+                        </button>
+                    </form>
+                ) : null}
+
+                <div className="border border-slate-200 bg-white px-6 py-6">
+                    <h2 className="text-lg font-semibold">Change history</h2>
+                    <ul className="mt-3 space-y-2 text-sm">
+                        {capa.reviews.map((review) => (
+                            <li key={review.revision_number} className="border border-slate-200 px-3 py-2">
+                                Revision {review.revision_number} · {review.status.replaceAll('_', ' ')} · {review.change_summary} · {review.changed_by} · {review.created_at}
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            </section>
+        </AppLayout>
+    );
+}
+
+function Item({ label, value }: { label: string; value: string | null }) {
+    return (
+        <div>
+            <dt className="text-slate-500">{label}</dt>
+            <dd className="font-medium">{value || '—'}</dd>
+        </div>
+    );
+}
