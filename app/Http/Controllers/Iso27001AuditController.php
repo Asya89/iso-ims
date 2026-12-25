@@ -22,6 +22,7 @@ use App\Models\Organization;
 use App\Models\Standard;
 use App\Models\User;
 use App\Support\CurrentOrganization;
+use App\Support\Iso27001AuditChecklistLocalizer;
 use App\Support\Iso27001AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -379,7 +380,7 @@ class Iso27001AuditController extends Controller
                 'clause_reference' => $item->clause_reference,
                 'annex_a_reference' => $item->annex_a_reference,
                 'soa_reference' => $item->soa_reference,
-                'question' => $item->question,
+                'question' => Iso27001AuditChecklistLocalizer::question($item->question),
                 'result' => $item->result->value,
                 'evidence' => $item->evidence,
                 'notes' => $item->notes,
@@ -397,7 +398,7 @@ class Iso27001AuditController extends Controller
                 'follow_up' => $finding->follow_up,
                 'status' => $finding->status->value,
                 'iso27001_capa_id' => $finding->iso27001_capa_id,
-                'checklist_question' => $finding->checklistItem?->question,
+                'checklist_question' => Iso27001AuditChecklistLocalizer::question($finding->checklistItem?->question),
                 'clause_reference' => $finding->checklistItem?->clause_reference,
             ]),
         ];

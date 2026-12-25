@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type StandardModule = {
@@ -23,16 +24,17 @@ type IndexProps = {
 };
 
 export default function Index({ organization, standards, can }: IndexProps) {
+    const { t, statusLabel, standardOfficial, standardArmenianTitle } = useI18n();
+
     return (
         <AppLayout>
-            <Head title="Modules" />
+            <Head title={t('ui.modules.title')} />
 
             <section className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
-                <p className="text-sm font-medium tracking-wide text-teal-800 uppercase">ISO modules</p>
+                <p className="text-sm font-medium tracking-wide text-teal-800 uppercase">{t('ui.modules.title')}</p>
                 <h1 className="mt-2 text-3xl font-semibold">{organization.name}</h1>
                 <p className="mt-2 text-slate-600">
-                    Available standards can be activated for this organization. Deactivation keeps existing organization
-                    data.
+                    {t('ui.modules.help')}
                 </p>
 
                 <ul className="mt-6 space-y-4">
@@ -44,12 +46,15 @@ export default function Index({ organization, standards, can }: IndexProps) {
                                 <div className="flex flex-wrap items-start justify-between gap-4">
                                     <div>
                                         <p className="font-medium">{standard.name}</p>
-                                        <p className="text-sm text-slate-600">{standard.title}</p>
+                                        <p className="text-sm text-slate-600">{standardOfficial(standard.code, standard.title)}</p>
+                                        {standardArmenianTitle(standard.code) ? (
+                                            <p className="text-sm text-slate-600">{standardArmenianTitle(standard.code)}</p>
+                                        ) : null}
                                         {standard.description ? (
                                             <p className="mt-1 text-sm text-slate-500">{standard.description}</p>
                                         ) : null}
                                         <p className="mt-2 text-sm text-slate-500">
-                                            Status: {active ? 'Active' : 'Inactive'}
+                                            {t('ui.common.status')}: {statusLabel(standard.status)}
                                         </p>
                                     </div>
 
@@ -59,7 +64,7 @@ export default function Index({ organization, standards, can }: IndexProps) {
                                                 href={`/modules/${standard.code}`}
                                                 className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
                                             >
-                                                Open
+                                                {t('ui.common.open')}
                                             </Link>
                                         ) : null}
 
@@ -70,7 +75,7 @@ export default function Index({ organization, standards, can }: IndexProps) {
                                                     className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700"
                                                     onClick={() => router.post(`/modules/${standard.code}/deactivate`)}
                                                 >
-                                                    Deactivate
+                                                    {t('ui.modules.deactivate')}
                                                 </button>
                                             ) : (
                                                 <button
@@ -78,7 +83,7 @@ export default function Index({ organization, standards, can }: IndexProps) {
                                                     className="rounded-md bg-teal-800 px-3 py-1.5 text-sm text-white"
                                                     onClick={() => router.post(`/modules/${standard.code}/activate`)}
                                                 >
-                                                    Activate
+                                                    {t('ui.modules.activate')}
                                                 </button>
                                             )
                                         ) : null}

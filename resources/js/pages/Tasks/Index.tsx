@@ -1,6 +1,7 @@
 import { FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import EmptyState from '@/components/EmptyState';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type TaskRow = {
@@ -33,14 +34,15 @@ type IndexProps = {
     can: { create: boolean };
 };
 
-const views = [
-    { value: 'all', label: 'All' },
-    { value: 'upcoming', label: 'Upcoming' },
-    { value: 'overdue', label: 'Overdue' },
-    { value: 'completed', label: 'Completed' },
-];
-
 export default function Index({ organization, tasks, filters, options, can }: IndexProps) {
+    const { t, statusLabel } = useI18n();
+    const views = [
+        { value: 'all', label: t('ui.common.all') },
+        { value: 'upcoming', label: t('ui.common.upcoming') },
+        { value: 'overdue', label: t('ui.common.overdue') },
+        { value: 'completed', label: t('ui.common.completed') },
+    ];
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -49,7 +51,7 @@ export default function Index({ organization, tasks, filters, options, can }: In
 
     return (
         <AppLayout>
-            <Head title="Tasks" />
+            <Head title={t('ui.tasks.title')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
@@ -57,11 +59,11 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">
                             {organization.name}
                         </p>
-                        <h1 className="mt-2 text-3xl font-semibold text-slate-900">Tasks</h1>
+                        <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('ui.tasks.title')}</h1>
                     </div>
                     {can.create ? (
                         <Link href="/tasks/create" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            New task
+                            {t('ui.tasks.new')}
                         </Link>
                     ) : null}
                 </div>
@@ -89,7 +91,7 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         defaultValue={filters.standard_id}
                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                     >
-                        <option value="">All standards</option>
+                        <option value="">{t('ui.common.all_standards')}</option>
                         {options.standards.map((standard) => (
                             <option key={standard.id} value={standard.id}>
                                 {standard.name}
@@ -101,10 +103,10 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         defaultValue={filters.status}
                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                     >
-                        <option value="">All statuses</option>
+                        <option value="">{t('ui.common.all_statuses')}</option>
                         {options.statuses.map((status) => (
                             <option key={status.value} value={status.value}>
-                                {status.label}
+                                {statusLabel(status.value)}
                             </option>
                         ))}
                     </select>
@@ -113,7 +115,7 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         defaultValue={filters.responsible_user_id}
                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                     >
-                        <option value="">All responsible users</option>
+                        <option value="">{t('ui.common.all_responsible')}</option>
                         {options.members.map((member) => (
                             <option key={member.id} value={member.id}>
                                 {member.name}
@@ -136,15 +138,15 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         type="submit"
                         className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 md:col-span-5 md:w-fit"
                     >
-                        Apply filters
+                        {t('ui.common.filter')}
                     </button>
                 </form>
 
                 {tasks.length === 0 ? (
                     <div className="mt-6">
                         <EmptyState
-                            title="No tasks found"
-                            description="No tasks match the current organization, view and filters."
+                            title={t('ui.tasks.empty')}
+                            description={t('ui.tasks.empty_help')}
                         />
                     </div>
                 ) : (
@@ -152,12 +154,12 @@ export default function Index({ organization, tasks, filters, options, can }: In
                         <table className="min-w-full text-left text-sm">
                             <thead className="border-b border-slate-200 text-slate-500">
                                 <tr>
-                                    <th className="px-3 py-2 font-medium">Title</th>
-                                    <th className="px-3 py-2 font-medium">Standard</th>
-                                    <th className="px-3 py-2 font-medium">Responsible</th>
-                                    <th className="px-3 py-2 font-medium">Priority</th>
-                                    <th className="px-3 py-2 font-medium">Due</th>
-                                    <th className="px-3 py-2 font-medium">Status</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.title')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.export.standard')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.responsible')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.priority')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.due')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.status')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -168,14 +170,14 @@ export default function Index({ organization, tasks, filters, options, can }: In
                                                 {task.title}
                                             </Link>
                                             {task.is_recurring ? (
-                                                <span className="ml-2 text-xs text-slate-500">Recurring</span>
+                                                <span className="ml-2 text-xs text-slate-500">{t('ui.tasks.recurring')}</span>
                                             ) : null}
                                         </td>
                                         <td className="px-3 py-3">{task.standard}</td>
                                         <td className="px-3 py-3">{task.responsible_user}</td>
-                                        <td className="px-3 py-3">{task.priority}</td>
+                                        <td className="px-3 py-3">{statusLabel(task.priority)}</td>
                                         <td className="px-3 py-3">{task.due_date}</td>
-                                        <td className="px-3 py-3">{task.status.replaceAll('_', ' ')}</td>
+                                        <td className="px-3 py-3">{statusLabel(task.status)}</td>
                                     </tr>
                                 ))}
                             </tbody>

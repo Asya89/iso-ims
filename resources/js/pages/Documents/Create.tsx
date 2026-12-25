@@ -1,5 +1,6 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type Option = { value: string; label: string };
@@ -18,6 +19,7 @@ type CreateProps = {
 };
 
 export default function Create({ organization, options }: CreateProps) {
+    const { t } = useI18n();
     const form = useForm({
         title: '',
         code: '',
@@ -42,17 +44,24 @@ export default function Create({ organization, options }: CreateProps) {
         );
     }
 
+    function categoryLabel(value: string, fallback: string): string {
+        const key = `ui.documents_hub.categories.${value}`;
+        const translated = t(key);
+
+        return translated === key ? fallback : translated;
+    }
+
     return (
         <AppLayout>
-            <Head title="New document" />
+            <Head title={t('ui.documents_hub.new')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">New document</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('ui.documents_hub.new')}</h1>
 
                 <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-2">
                     <label className="block text-sm">
-                        <span className="text-slate-700">Title</span>
+                        <span className="text-slate-700">{t('ui.common.title')}</span>
                         <input
                             value={form.data.title}
                             onChange={(event) => form.setData('title', event.target.value)}
@@ -62,7 +71,7 @@ export default function Create({ organization, options }: CreateProps) {
                         {form.errors.title ? <span className="mt-1 block text-red-700">{form.errors.title}</span> : null}
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Code</span>
+                        <span className="text-slate-700">{t('ui.common.code')}</span>
                         <input
                             value={form.data.code}
                             onChange={(event) => form.setData('code', event.target.value)}
@@ -72,7 +81,7 @@ export default function Create({ organization, options }: CreateProps) {
                         {form.errors.code ? <span className="mt-1 block text-red-700">{form.errors.code}</span> : null}
                     </label>
                     <label className="block text-sm md:col-span-2">
-                        <span className="text-slate-700">Description</span>
+                        <span className="text-slate-700">{t('ui.common.description')}</span>
                         <textarea
                             value={form.data.description}
                             onChange={(event) => form.setData('description', event.target.value)}
@@ -81,7 +90,7 @@ export default function Create({ organization, options }: CreateProps) {
                         />
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Category</span>
+                        <span className="text-slate-700">{t('ui.common.category')}</span>
                         <select
                             value={form.data.category}
                             onChange={(event) => form.setData('category', event.target.value)}
@@ -89,13 +98,13 @@ export default function Create({ organization, options }: CreateProps) {
                         >
                             {options.categories.map((category) => (
                                 <option key={category.value} value={category.value}>
-                                    {category.label}
+                                    {categoryLabel(category.value, category.label)}
                                 </option>
                             ))}
                         </select>
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Responsible user</span>
+                        <span className="text-slate-700">{t('ui.common.responsible_user')}</span>
                         <select
                             value={form.data.responsible_user_id}
                             onChange={(event) => form.setData('responsible_user_id', Number(event.target.value))}
@@ -109,7 +118,7 @@ export default function Create({ organization, options }: CreateProps) {
                         </select>
                     </label>
                     <fieldset className="md:col-span-2">
-                        <legend className="text-sm text-slate-700">Linked standards</legend>
+                        <legend className="text-sm text-slate-700">{t('ui.common.linked_standards')}</legend>
                         <div className="mt-2 flex flex-wrap gap-4">
                             {options.standards.map((standard) => (
                                 <label key={standard.id} className="flex items-center gap-2 text-sm">
@@ -125,7 +134,10 @@ export default function Create({ organization, options }: CreateProps) {
                     </fieldset>
                     <label className="block text-sm md:col-span-2">
                         <span className="text-slate-700">
-                            File ({options.allowed_extensions.join(', ').toUpperCase()}, max {options.max_file_kb / 1024} MB)
+                            {t('ui.common.file')} ({t('ui.common.max_file', {
+                                types: options.allowed_extensions.join(', ').toUpperCase(),
+                                size: options.max_file_kb / 1024,
+                            })})
                         </span>
                         <input
                             type="file"
@@ -142,10 +154,10 @@ export default function Create({ organization, options }: CreateProps) {
                             disabled={form.processing}
                             className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white disabled:opacity-60"
                         >
-                            Create document
+                            {t('ui.documents_hub.create')}
                         </button>
                         <Link href="/documents" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

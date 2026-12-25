@@ -1,6 +1,7 @@
 import { FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import EmptyState from '@/components/EmptyState';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type RecordRow = {
@@ -8,6 +9,8 @@ type RecordRow = {
     record_date: string | null;
     status: string;
     template: string | null;
+    template_name?: string | null;
+    template_name_hy?: string | null;
     template_code: string | null;
     responsible_user: string | null;
     revision: number;
@@ -24,7 +27,7 @@ type IndexProps = {
         responsible_user_id: number | string;
     };
     options: {
-        templates: Array<{ id: number; code: string; name_hy: string }>;
+        templates: Array<{ id: number; code: string; name?: string; name_hy: string }>;
         statuses: string[];
         members: Array<{ id: number; name: string }>;
     };
@@ -32,6 +35,8 @@ type IndexProps = {
 };
 
 export default function Index({ organization, records, filters, options, can }: IndexProps) {
+    const { t, localized, statusLabel } = useI18n();
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -40,22 +45,22 @@ export default function Index({ organization, records, filters, options, can }: 
 
     return (
         <AppLayout>
-            <Head title="ISO/IEC 27001 Registers" />
+            <Head title={t('iso27001.registers.title')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                         <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                        <h1 className="mt-2 text-3xl font-semibold text-slate-900">ISO/IEC 27001 Registers</h1>
-                        <p className="mt-2 text-sm text-slate-600">ISO/IEC 27001 information security register records for the active module.</p>
+                        <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso27001.registers.title')}</h1>
+                        <p className="mt-2 text-sm text-slate-600">{t('iso27001.registers.intro')}</p>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <Link href="/iso-27001/registers/templates" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Templates
+                            {t('ui.common.templates')}
                         </Link>
                         {can.export ? (
                             <a href="/iso-27001/registers/export" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                                Export Excel
+                                {t('ui.common.export_excel')}
                             </a>
                         ) : null}
                     </div>
@@ -65,18 +70,18 @@ export default function Index({ organization, records, filters, options, can }: 
                     <input type="date" name="date_from" defaultValue={filters.date_from} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
                     <input type="date" name="date_to" defaultValue={filters.date_to} className="rounded-md border border-slate-300 px-3 py-2 text-sm" />
                     <select name="template_id" defaultValue={filters.template_id} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-                        <option value="">All templates</option>
+                        <option value="">{t('ui.common.all_templates')}</option>
                         {options.templates.map((template) => (
                             <option key={template.id} value={template.id}>
-                                {template.code} · {template.name_hy}
+                                {template.code} · {localized(template.name, template.name_hy)}
                             </option>
                         ))}
                     </select>
                     <select name="status" defaultValue={filters.status} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-                        <option value="">All statuses</option>
+                        <option value="">{t('ui.common.all_statuses')}</option>
                         {options.statuses.map((status) => (
                             <option key={status} value={status}>
-                                {status}
+                                {statusLabel(status)}
                             </option>
                         ))}
                     </select>
@@ -85,7 +90,7 @@ export default function Index({ organization, records, filters, options, can }: 
                         defaultValue={filters.responsible_user_id}
                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                     >
-                        <option value="">All responsible users</option>
+                        <option value="">{t('ui.common.all_responsible')}</option>
                         {options.members.map((member) => (
                             <option key={member.id} value={member.id}>
                                 {member.name}
@@ -93,24 +98,24 @@ export default function Index({ organization, records, filters, options, can }: 
                         ))}
                     </select>
                     <button type="submit" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700 md:w-fit">
-                        Apply filters
+                        {t('ui.common.filter')}
                     </button>
                 </form>
 
                 {records.length === 0 ? (
                     <div className="mt-6">
-                        <EmptyState title="No register records" description="Create a record from an available template. No sample records are preloaded." />
+                        <EmptyState title={t('iso27001.registers.empty')} description={t('ui.common.no_sample_records')} />
                     </div>
                 ) : (
                     <div className="mt-6 overflow-x-auto">
                         <table className="min-w-full text-left text-sm">
                             <thead className="border-b border-slate-200 text-slate-500">
                                 <tr>
-                                    <th className="px-3 py-2 font-medium">Date</th>
-                                    <th className="px-3 py-2 font-medium">Template</th>
-                                    <th className="px-3 py-2 font-medium">Status</th>
-                                    <th className="px-3 py-2 font-medium">Responsible</th>
-                                    <th className="px-3 py-2 font-medium">Revision</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.date')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.template')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.status')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.responsible')}</th>
+                                    <th className="px-3 py-2 font-medium">{t('ui.common.revision')}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -122,9 +127,9 @@ export default function Index({ organization, records, filters, options, can }: 
                                             </Link>
                                         </td>
                                         <td className="px-3 py-3">
-                                            {record.template_code} · {record.template}
+                                            {record.template_code} · {localized(record.template_name, record.template_name_hy) || record.template}
                                         </td>
-                                        <td className="px-3 py-3">{record.status}</td>
+                                        <td className="px-3 py-3">{statusLabel(record.status)}</td>
                                         <td className="px-3 py-3">{record.responsible_user}</td>
                                         <td className="px-3 py-3">{record.revision}</td>
                                     </tr>

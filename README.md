@@ -9,7 +9,9 @@ The platform will initially support:
 
 The architecture is prepared for additional ISO standards, multiple organizations, shared and standard-specific modules, role-based access control, and future API integrations.
 
-This repository currently contains the project foundation only. ISO business modules and database models are not implemented yet.
+ISO 22000 and ISO/IEC 27001 are independent business modules. Each standard has its own registers, risk or hazard analysis, audits, CAPA, documents, and reports.
+
+The interface supports Armenian (`hy`, default) and English (`en`). Language preference is stored per user. Organization-entered records are not auto-translated. Terminology notes are in `docs/terminology-glossary.md`.
 
 ## Technology stack
 
@@ -123,6 +125,36 @@ Do not run `docker compose down -v` unless you intend to delete the local databa
 ```bash
 php artisan test
 npm run typecheck
+npm run build
+```
+
+## Backup and recovery
+
+Create a PostgreSQL custom-format dump from the ISO IMS container. Do not dump or restore the WondaCraft database.
+
+```bash
+mkdir -p storage/app/private/backups
+docker exec iso-ims-postgres pg_dump -U iso_ims_user -d iso_ims -Fc > storage/app/private/backups/iso_ims_$(date +%Y%m%d_%H%M%S).dump
+```
+
+Keep dump files private. They are stored under `storage/app/private/backups` and are not web-accessible.
+
+Restore only into the ISO IMS database, and only after confirming the target database name:
+
+```bash
+docker exec -i iso-ims-postgres pg_restore -U iso_ims_user -d iso_ims --clean --if-exists < storage/app/private/backups/<dump-file>.dump
+```
+
+Also copy `storage/app/private/organizations` with the dump. Document and register files live on the private local disk, not in PostgreSQL.
+
+Do not run `php artisan migrate:fresh` against a database that contains business records. Do not delete `iso_ims_pgdata` unless you intend to destroy the local ISO IMS database.
+
+## Scheduled tasks
+
+Deadline notifications are created by `php artisan tasks:sync-notifications`. In production, run Laravel's scheduler every minute:
+
+```bash
+* * * * * php /path/to/artisan schedule:run
 ```
 
 ## Directory structure

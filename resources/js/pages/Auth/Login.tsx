@@ -1,8 +1,10 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import GuestLayout from '@/layouts/GuestLayout';
 
 export default function Login() {
+    const { t } = useI18n();
     const form = useForm({
         email: '',
         password: '',
@@ -15,14 +17,14 @@ export default function Login() {
     }
 
     return (
-        <GuestLayout title="Log in">
-            <Head title="Log in" />
+        <GuestLayout title={t('ui.auth.login')}>
+            <Head title={t('ui.auth.login')} />
 
             <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h1 className="text-2xl font-semibold">Log in</h1>
+                <h1 className="text-2xl font-semibold">{t('ui.auth.login')}</h1>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Email</span>
+                    <span className="text-slate-700">{t('ui.auth.email')}</span>
                     <input
                         type="email"
                         value={form.data.email}
@@ -35,7 +37,7 @@ export default function Login() {
                 </label>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Password</span>
+                    <span className="text-slate-700">{t('ui.auth.password')}</span>
                     <input
                         type="password"
                         value={form.data.password}
@@ -53,7 +55,7 @@ export default function Login() {
                         checked={form.data.remember}
                         onChange={(event) => form.setData('remember', event.target.checked)}
                     />
-                    Remember me
+                    {t('ui.auth.remember')}
                 </label>
 
                 <button
@@ -61,11 +63,11 @@ export default function Login() {
                     disabled={form.processing}
                     className="w-full rounded-md bg-teal-800 px-4 py-2 text-sm text-white disabled:opacity-60"
                 >
-                    Log in
+                    {t('ui.auth.login')}
                 </button>
 
                 <p className="text-sm text-slate-600">
-                    No account? <Link href="/register" className="text-teal-800">Register</Link>
+                    {t('ui.auth.no_account')} <Link href="/register" className="text-teal-800">{t('ui.auth.register')}</Link>
                 </p>
             </form>
         </GuestLayout>

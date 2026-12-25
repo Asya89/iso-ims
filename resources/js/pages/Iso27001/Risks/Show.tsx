@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type ShowProps = {
@@ -39,6 +40,19 @@ type ShowProps = {
 };
 
 export default function Show({ organization, risk, can }: ShowProps) {
+    const { t, statusLabel } = useI18n();
+
+    function scaleLabel(kind: 'likelihood' | 'consequence', value: string | null): string | null {
+        if (!value) {
+            return null;
+        }
+
+        const key = `iso27001.scales.${kind}.${value}`;
+        const translated = t(key);
+
+        return translated === key ? value : translated;
+    }
+
     return (
         <AppLayout>
             <Head title={risk.asset_name} />
@@ -50,59 +64,64 @@ export default function Show({ organization, risk, can }: ShowProps) {
                         <div>
                             <h1 className="text-3xl font-semibold text-slate-900">{risk.asset_name}</h1>
                             <p className="mt-2 text-sm text-slate-600">
-                                {risk.status} · revision {risk.revision} · initial {risk.initial_risk ?? '—'} · residual {risk.residual_risk ?? '—'}
+                                {t('iso27001.risks.revision_meta', {
+                                    status: statusLabel(risk.status),
+                                    revision: risk.revision,
+                                    initial: risk.initial_risk ?? '—',
+                                    residual: risk.residual_risk ?? '—',
+                                })}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {can.update ? (
                                 <Link href={`/iso-27001/risks/${risk.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                    Edit
+                                    {t('ui.common.edit')}
                                 </Link>
                             ) : null}
                             {can.submit ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-27001/risks/${risk.id}/submit`)}>
-                                    Submit
+                                    {t('ui.common.submit')}
                                 </button>
                             ) : null}
                             {can.review ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-27001/risks/${risk.id}/review`)}>
-                                    Mark reviewed
+                                    {t('iso27001.risks.mark_reviewed')}
                                 </button>
                             ) : null}
                             {can.archive ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-27001/risks/${risk.id}/archive`)}>
-                                    Archive
+                                    {t('ui.common.archive')}
                                 </button>
                             ) : null}
                         </div>
                     </div>
 
                     <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
-                        <Item label="Asset owner" value={risk.asset_owner} />
-                        <Item label="Risk owner" value={risk.risk_owner} />
-                        <Item label="Threat" value={risk.threat} />
-                        <Item label="Vulnerability" value={risk.vulnerability} />
-                        <Item label="Confidentiality" value={risk.confidentiality_impact} />
-                        <Item label="Integrity" value={risk.integrity_impact} />
-                        <Item label="Availability" value={risk.availability_impact} />
-                        <Item label="Likelihood" value={risk.likelihood} />
-                        <Item label="Consequence" value={risk.consequence} />
-                        <Item label="Existing controls" value={risk.existing_controls} />
-                        <Item label="Treatment plan" value={risk.treatment_plan} />
-                        <Item label="Annex A references" value={risk.annex_a_references} />
-                        <Item label="SoA reference" value={risk.soa_reference} />
-                        <Item label="Created by" value={risk.creator} />
-                        <Item label="Reviewed by" value={risk.reviewer ? `${risk.reviewer} · ${risk.reviewed_at}` : null} />
+                        <Item label={t('iso27001.risks.asset_owner')} value={risk.asset_owner} />
+                        <Item label={t('iso27001.risks.owner')} value={risk.risk_owner} />
+                        <Item label={t('iso27001.risks.threat')} value={risk.threat} />
+                        <Item label={t('iso27001.risks.vulnerability')} value={risk.vulnerability} />
+                        <Item label={t('iso27001.risks.confidentiality')} value={risk.confidentiality_impact ? statusLabel(risk.confidentiality_impact) : null} />
+                        <Item label={t('iso27001.risks.integrity')} value={risk.integrity_impact ? statusLabel(risk.integrity_impact) : null} />
+                        <Item label={t('iso27001.risks.availability')} value={risk.availability_impact ? statusLabel(risk.availability_impact) : null} />
+                        <Item label={t('iso27001.risks.likelihood')} value={scaleLabel('likelihood', risk.likelihood)} />
+                        <Item label={t('iso27001.risks.consequence')} value={scaleLabel('consequence', risk.consequence)} />
+                        <Item label={t('iso27001.risks.existing_controls')} value={risk.existing_controls} />
+                        <Item label={t('iso27001.risks.treatment')} value={risk.treatment_plan} />
+                        <Item label={t('iso27001.risks.annex')} value={risk.annex_a_references} />
+                        <Item label={t('iso27001.risks.soa_short')} value={risk.soa_reference} />
+                        <Item label={t('ui.common.created_by')} value={risk.creator} />
+                        <Item label={t('ui.common.reviewed_by')} value={risk.reviewer ? `${risk.reviewer} · ${risk.reviewed_at}` : null} />
                     </dl>
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Review history</h2>
+                    <h2 className="text-lg font-semibold">{t('ui.common.review_history')}</h2>
                     <ul className="mt-3 space-y-2 text-sm">
                         {risk.reviews.map((review) => (
                             <li key={review.revision_number} className="border border-slate-200 px-3 py-2">
-                                Revision {review.revision_number} · {review.status} · {review.change_summary} · residual{' '}
-                                {review.residual_risk ?? '—'} · {review.changed_by} · {review.created_at}
+                                {t('ui.common.revision_number', { number: review.revision_number })} · {statusLabel(review.status)} · {review.change_summary} ·{' '}
+                                {t('ui.common.residual')} {review.residual_risk ?? '—'} · {review.changed_by} · {review.created_at}
                             </li>
                         ))}
                     </ul>

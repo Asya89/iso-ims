@@ -11,6 +11,7 @@ use App\Models\Organization;
 use App\Models\OrganizationMembership;
 use App\Models\User;
 use App\Support\CurrentOrganization;
+use App\Support\Locale;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +34,7 @@ class RegisteredUserController extends Controller
                 'name' => $request->string('name')->toString(),
                 'email' => $request->string('email')->toString(),
                 'password' => $request->string('password')->toString(),
+                'locale' => Locale::normalize($request->session()->get('locale')),
             ]);
 
             $organization = Organization::query()->create([

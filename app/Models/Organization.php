@@ -84,6 +84,11 @@ class Organization extends Model
         return $this->hasMany(Iso22000Capa::class);
     }
 
+    public function iso22000Documents(): HasMany
+    {
+        return $this->hasMany(Iso22000Document::class);
+    }
+
     public function iso27001RegisterRecords(): HasMany
     {
         return $this->hasMany(Iso27001RegisterRecord::class);
@@ -117,6 +122,11 @@ class Organization extends Model
     public function iso27001Capas(): HasMany
     {
         return $this->hasMany(Iso27001Capa::class);
+    }
+
+    public function iso27001Documents(): HasMany
+    {
+        return $this->hasMany(Iso27001Document::class);
     }
 
     public function tasks(): HasMany

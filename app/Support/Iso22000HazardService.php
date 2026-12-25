@@ -104,13 +104,13 @@ class Iso22000HazardService
         $errors = [];
 
         foreach ([
-            'source' => 'Source is required before submission.',
-            'cause' => 'Cause is required before submission.',
-            'severity' => 'Severity is required before submission.',
-            'likelihood' => 'Likelihood is required before submission.',
-            'risk_evaluation' => 'Risk evaluation is required before submission.',
-            'evaluation_justification' => 'Evaluation justification is required before submission.',
-            'existing_control_measures' => 'Existing control measures are required before submission.',
+            'source' => __('iso22000.messages.source_required'),
+            'cause' => __('iso22000.messages.cause_required'),
+            'severity' => __('iso22000.messages.severity_required'),
+            'likelihood' => __('iso22000.messages.likelihood_required'),
+            'risk_evaluation' => __('iso22000.messages.evaluation_required'),
+            'evaluation_justification' => __('iso22000.messages.evaluation_justification_required'),
+            'existing_control_measures' => __('iso22000.messages.existing_controls_required'),
         ] as $field => $message) {
             if (blank($hazard->{$field})) {
                 $errors[$field] = $message;
@@ -119,11 +119,11 @@ class Iso22000HazardService
 
         if ($status === HazardStatus::Reviewed || $status === HazardStatus::Submitted) {
             if ($status === HazardStatus::Reviewed && $hazard->control_decision === HazardControlDecision::Undecided) {
-                $errors['control_decision'] = 'A CCP, OPRP, PRP or not-significant decision is required before review. Hazards are not classified automatically.';
+                $errors['control_decision'] = __('iso22000.messages.decision_required');
             }
 
             if ($hazard->control_decision !== HazardControlDecision::Undecided && blank($hazard->decision_justification)) {
-                $errors['decision_justification'] = 'Decision justification is required when a control decision is recorded.';
+                $errors['decision_justification'] = __('iso22000.messages.decision_justification_required');
             }
         }
 

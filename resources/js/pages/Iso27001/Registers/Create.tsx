@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import Fields, { type RegisterField, type RegisterFieldValue } from '@/pages/Iso27001/Registers/Fields';
 
@@ -20,6 +21,7 @@ type CreateProps = {
 };
 
 export default function Create({ organization, template, options }: CreateProps) {
+    const { t, localized } = useI18n();
     const [recordDate, setRecordDate] = useState('');
     const [responsibleUserId, setResponsibleUserId] = useState(options.members[0]?.id ?? 0);
     const [fields, setFields] = useState<Record<string, RegisterFieldValue>>({});
@@ -49,11 +51,11 @@ export default function Create({ organization, template, options }: CreateProps)
 
     return (
         <AppLayout>
-            <Head title={`New ${template.code}`} />
+            <Head title={t('iso27001.registers.new_title', { code: template.code })} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{template.name_hy}</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{localized(template.name, template.name_hy)}</h1>
                 <p className="mt-1 text-sm text-slate-600">{template.code}</p>
 
                 <form
@@ -65,7 +67,7 @@ export default function Create({ organization, template, options }: CreateProps)
                 >
                     <div className="grid gap-4 md:grid-cols-2">
                         <label className="block text-sm">
-                            <span className="text-slate-700">Record date *</span>
+                            <span className="text-slate-700">{t('ui.common.record_date')} *</span>
                             <input
                                 type="date"
                                 value={recordDate}
@@ -76,7 +78,7 @@ export default function Create({ organization, template, options }: CreateProps)
                             {errors.record_date ? <span className="mt-1 block text-red-700">{errors.record_date}</span> : null}
                         </label>
                         <label className="block text-sm">
-                            <span className="text-slate-700">Պատասխանատու անձ *</span>
+                            <span className="text-slate-700">{t('iso27001.registers.responsible')} *</span>
                             <select
                                 value={responsibleUserId}
                                 onChange={(event) => setResponsibleUserId(Number(event.target.value))}
@@ -101,9 +103,7 @@ export default function Create({ organization, template, options }: CreateProps)
                         onFile={(key, file) => setFiles({ ...files, [key]: file })}
                     />
 
-                    <p className="text-xs text-slate-500">
-                        Authenticated confirmation is not a legally valid electronic signature.
-                    </p>
+                    <p className="text-xs text-slate-500">{t('ui.common.not_signature')}</p>
 
                     <div className="flex flex-wrap gap-3">
                         <button
@@ -111,7 +111,7 @@ export default function Create({ organization, template, options }: CreateProps)
                             disabled={processing}
                             className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700"
                         >
-                            Save draft
+                            {t('ui.common.save_draft')}
                         </button>
                         <button
                             type="button"
@@ -119,10 +119,10 @@ export default function Create({ organization, template, options }: CreateProps)
                             onClick={() => submit('submitted')}
                             className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white"
                         >
-                            Submit
+                            {t('ui.common.submit')}
                         </button>
                         <Link href="/iso-27001/registers/templates" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

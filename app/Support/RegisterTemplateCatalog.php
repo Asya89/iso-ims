@@ -49,9 +49,9 @@ class RegisterTemplateCatalog
                 self::field('follow_up_date', 'Հետագա ստուգման ամսաթիվ', 'date', 12, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 13, false),
             ]),
-            self::template('ISO_22000', 'CCP-THERMAL', 'Thermal Processing Monitoring Register', 'Ջերմային մշակման ԿԿԿ մոնիթորինգի գրանցամատյան', 'Configurable CCP monitoring template. Critical limits must be set and validated by the organization for the actual process. Example limits from a supplied record are not universal defaults.', 'Կրիտիկական սահմանները պետք է սահմանի և վավերացնի կազմակերպությունը իրական գործընթացի համար։', [
+            self::template('ISO_22000', 'CCP-THERMAL', 'Thermal Processing Monitoring Register', 'Ջերմային մշակման հսկման կրիտիկական կետի (CCP) մոնիթորինգի գրանցամատյան', 'Configurable CCP monitoring template. Critical limits must be set and validated by the organization for the actual process. Example limits from a supplied record are not universal defaults.', 'Կրիտիկական սահմանները պետք է սահմանի և վավերացնի կազմակերպությունը իրական գործընթացի համար։', [
                 self::field('monitored_at', 'Ամսաթիվ և ժամ', 'datetime', 1),
-                self::field('ccp_number_name', 'ԿԿԿ համար և անվանում', 'text', 2),
+                self::field('ccp_number_name', 'Հսկման կրիտիկական կետի (CCP) համար և անվանում', 'text', 2),
                 self::field('controlled_hazard', 'Վերահսկվող վտանգ', 'text', 3),
                 self::field('critical_limits', 'Կրիտիկական սահմաններ', 'text', 4, true, [
                     'help_hy' => 'Սահմանեք կազմակերպության իրական գործընթացի վավերացված սահմանները։ Նախնական արժեք չի տրվում։',
@@ -216,7 +216,7 @@ class RegisterTemplateCatalog
                 self::field('review_date', 'Վերանայման ամսաթիվ', 'date', 11, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 12, false),
             ]),
-            self::template('ISO_IEC_27001', 'ISMS-RISK', 'Information Security Risk Assessment and Treatment', 'Տեղեկատվական անվտանգության ռիսկերի գնահատում և մշակում', 'Configurable risk template. Treatment and Statement of Applicability references are organization-specific.', 'Կարգավորվող ռիսկերի ձևանմուշ։ Կիրառելիության հայտարարագիրը կազմակերպությանն է։', [
+            self::template('ISO_IEC_27001', 'ISMS-RISK', 'Information Security Risk Assessment and Treatment', 'Տեղեկատվական անվտանգության ռիսկերի գնահատում և մշակում', 'Configurable risk template. Treatment and Statement of Applicability references are organization-specific.', 'Կարգավորվող ռիսկերի ձևանմուշ։ Կիրառելիության հայտարարությունը կազմակերպությանն է։', [
                 self::field('record_date', 'Ամսաթիվ', 'date', 1),
                 self::field('risk_id', 'Ռիսկի համար', 'text', 2),
                 self::field('asset_reference', 'Ակտիվ', 'text', 3),
@@ -237,7 +237,7 @@ class RegisterTemplateCatalog
                     ],
                 ]),
                 self::field('treatment_plan', 'Մշակման պլան', 'text', 13, false),
-                self::field('soa_control_refs', 'Կիրառելիության հայտարարագրի հսկողություններ', 'text', 14, false),
+                self::field('soa_control_refs', 'Կիրառելիության հայտարարության վերահսկիչ միջոցներ', 'text', 14, false),
                 self::field('review_date', 'Վերանայման ամսաթիվ', 'date', 15, false),
                 self::field('outcome', 'Արդյունք', 'text', 16, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 17, false),

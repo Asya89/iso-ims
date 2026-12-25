@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import Fields, { type RegisterField, type RegisterFieldValue } from '@/pages/Iso22000/Registers/Fields';
 
@@ -11,7 +12,7 @@ type EditProps = {
         responsible_user_id: number;
         data: Record<string, RegisterFieldValue>;
         schema: { fields: RegisterField[] };
-        template: { code: string | null; name_hy: string | null };
+        template: { code: string | null; name?: string | null; name_hy: string | null };
     };
     options: {
         members: Array<{ id: number; name: string }>;
@@ -21,6 +22,7 @@ type EditProps = {
 };
 
 export default function Edit({ organization, record, options }: EditProps) {
+    const { t, localized } = useI18n();
     const [recordDate, setRecordDate] = useState(record.record_date ?? '');
     const [responsibleUserId, setResponsibleUserId] = useState(record.responsible_user_id);
     const [fields, setFields] = useState<Record<string, RegisterFieldValue>>(record.data ?? {});
@@ -50,16 +52,18 @@ export default function Edit({ organization, record, options }: EditProps) {
 
     return (
         <AppLayout>
-            <Head title={`Edit ${record.template.code}`} />
+            <Head title={t('ui.common.edit_named', { name: record.template.code ?? '' })} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Edit {record.template.name_hy}</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">
+                    {t('ui.common.edit')} {localized(record.template.name, record.template.name_hy)}
+                </h1>
 
                 <form onSubmit={submit} className="mt-6 space-y-4">
                     <div className="grid gap-4 md:grid-cols-2">
                         <label className="block text-sm">
-                            <span className="text-slate-700">Record date *</span>
+                            <span className="text-slate-700">{t('ui.common.record_date')} *</span>
                             <input
                                 type="date"
                                 value={recordDate}
@@ -69,7 +73,7 @@ export default function Edit({ organization, record, options }: EditProps) {
                             />
                         </label>
                         <label className="block text-sm">
-                            <span className="text-slate-700">Պատասխանատու անձ *</span>
+                            <span className="text-slate-700">{t('iso22000.registers.responsible')} *</span>
                             <select
                                 value={responsibleUserId}
                                 onChange={(event) => setResponsibleUserId(Number(event.target.value))}
@@ -96,10 +100,10 @@ export default function Edit({ organization, record, options }: EditProps) {
 
                     <div className="flex gap-3">
                         <button type="submit" disabled={processing} className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Save changes
+                            {t('ui.common.save_changes')}
                         </button>
                         <Link href={`/iso-22000/registers/${record.id}`} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

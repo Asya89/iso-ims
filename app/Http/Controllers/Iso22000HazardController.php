@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Support\CurrentOrganization;
 use App\Support\Iso22000HazardCriteriaService;
 use App\Support\Iso22000HazardService;
+use App\Support\ScaleLocalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -265,9 +266,25 @@ class Iso22000HazardController extends Controller
             'members' => $this->members($organization),
             'hazard_types' => collect(HazardType::cases())->map(fn (HazardType $type) => $type->value),
             'decisions' => collect(HazardControlDecision::cases())->map(fn (HazardControlDecision $decision) => $decision->value),
-            'severity_scale' => $record->severity_scale,
-            'likelihood_scale' => $record->likelihood_scale,
-            'evaluation_guidance' => $record->evaluation_guidance,
+            'severity_scale' => ScaleLocalizer::localize(
+                $record->severity_scale,
+                'iso22000.scales.severity',
+                ScaleLocalizer::iso22000SeverityDefaults(),
+            ),
+            'likelihood_scale' => ScaleLocalizer::localize(
+                $record->likelihood_scale,
+                'iso22000.scales.likelihood',
+                ScaleLocalizer::iso22000LikelihoodDefaults(),
+            ),
+            'evaluation_guidance' => ScaleLocalizer::defaultText(
+                $record->evaluation_guidance,
+                'iso22000.hazards.default_guidance',
+                [
+                    'Record the evaluation and justification. CCP or OPRP decisions must be made and justified by the organization.',
+                    'Գրանցեք գնահատումը և հիմնավորումը։ ԿԿԿ կամ ՕՊԿՊ որոշումները պետք է կայացնի և հիմնավորի կազմակերպությունը։',
+                    'Գրանցեք գնահատումը և հիմնավորումը։ Հսկման կրիտիկական կետի (CCP) կամ գործառնական նախապայմանային ծրագրի (OPRP) որոշումները պետք է կայացնի և հիմնավորի կազմակերպությունը։',
+                ],
+            ),
         ];
     }
 

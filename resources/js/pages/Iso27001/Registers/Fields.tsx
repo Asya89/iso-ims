@@ -1,4 +1,6 @@
-type FieldOption = { value: string; label_hy: string };
+import { useI18n } from '@/i18n';
+
+type FieldOption = { value: string; label?: string; label_hy?: string; label_en?: string };
 
 export type RegisterFieldValue =
     | string
@@ -11,13 +13,17 @@ export type RegisterFieldValue =
 
 export type RegisterField = {
     key: string;
+    label?: string;
     label_hy: string;
+    label_en?: string;
     type: string;
     required: boolean;
     order: number;
     unit?: string | null;
     options?: FieldOption[];
+    help?: string | null;
     help_hy?: string | null;
+    help_en?: string | null;
 };
 
 type FieldsProps = {
@@ -31,19 +37,28 @@ type FieldsProps = {
 };
 
 export default function Fields({ fields, values, errors, allowedExtensions, maxFileKb, onChange, onFile }: FieldsProps) {
+    const { t, localized } = useI18n();
+
     return (
         <div className="grid gap-4 md:grid-cols-2">
             {fields.map((field) => (
                 <label key={field.key} className={`block text-sm ${field.type === 'text' ? 'md:col-span-2' : ''}`}>
                     <span className="text-slate-700">
-                        {field.label_hy}
+                        {field.label || localized(field.label_en, field.label_hy)}
                         {field.required ? ' *' : ''}
                     </span>
-                    {renderInput(field, values[field.key], allowedExtensions, onChange, onFile)}
-                    {field.help_hy ? <span className="mt-1 block text-xs text-slate-500">{field.help_hy}</span> : null}
+                    {renderInput(field, values[field.key], allowedExtensions, onChange, onFile, t, localized)}
+                    {field.help || field.help_hy || field.help_en ? (
+                        <span className="mt-1 block text-xs text-slate-500">
+                            {field.help || localized(field.help_en, field.help_hy)}
+                        </span>
+                    ) : null}
                     {field.type === 'file' ? (
                         <span className="mt-1 block text-xs text-slate-500">
-                            {allowedExtensions.join(', ').toUpperCase()} · max {maxFileKb / 1024} MB
+                            {t('ui.common.max_file', {
+                                types: allowedExtensions.join(', ').toUpperCase(),
+                                size: maxFileKb / 1024,
+                            })}
                         </span>
                     ) : null}
                     {errors[`fields.${field.key}`] || errors[`files.${field.key}`] ? (
@@ -61,16 +76,18 @@ function renderInput(
     allowedExtensions: string[],
     onChange: (key: string, value: RegisterFieldValue) => void,
     onFile: (key: string, file: File | null) => void,
+    t: (key: string, replace?: Record<string, string | number>) => string,
+    localized: (english?: string | null, armenian?: string | null) => string,
 ) {
     const className = 'mt-1 w-full rounded-md border border-slate-300 px-3 py-2';
 
     if (field.type === 'dropdown') {
         return (
             <select className={className} value={String(value ?? '')} onChange={(event) => onChange(field.key, event.target.value)}>
-                <option value="">Ընտրել</option>
+                <option value="">{t('ui.common.select')}</option>
                 {(field.options ?? []).map((option) => (
                     <option key={option.value} value={option.value}>
-                        {option.label_hy}
+                        {option.label || localized(option.label_en, option.label_hy)}
                     </option>
                 ))}
             </select>
@@ -80,9 +97,9 @@ function renderInput(
     if (field.type === 'yes_no') {
         return (
             <select className={className} value={String(value ?? '')} onChange={(event) => onChange(field.key, event.target.value)}>
-                <option value="">Ընտրել</option>
-                <option value="yes">Այո</option>
-                <option value="no">Ոչ</option>
+                <option value="">{t('ui.common.select')}</option>
+                <option value="yes">{t('ui.common.yes')}</option>
+                <option value="no">{t('ui.common.no')}</option>
             </select>
         );
     }
@@ -105,7 +122,7 @@ function renderInput(
                                 )
                             }
                         />
-                        {option.label_hy}
+                        {option.label || localized(option.label_en, option.label_hy)}
                     </label>
                 ))}
             </div>

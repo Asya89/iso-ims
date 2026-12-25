@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type ChecklistItem = {
@@ -56,6 +57,7 @@ type ShowProps = {
 };
 
 export default function Show({ organization, audit, options, can }: ShowProps) {
+    const { t, statusLabel } = useI18n();
     const [finding, setFinding] = useState({
         iso22000_audit_checklist_item_id: '',
         classification: 'nonconformity',
@@ -69,6 +71,17 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
         report_summary: audit.report_summary ?? '',
         follow_up: audit.follow_up ?? '',
     });
+
+    function areaLabel(area?: string | null): string {
+        if (!area) {
+            return '';
+        }
+
+        const key = `iso22000.audits.areas.${area}`;
+        const value = t(key);
+
+        return value === key ? area : value;
+    }
 
     function saveChecklist(event: FormEvent<HTMLFormElement>, itemId: number) {
         event.preventDefault();
@@ -103,14 +116,14 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                         <div>
                             <h1 className="text-3xl font-semibold text-slate-900">{audit.title}</h1>
                             <p className="mt-2 text-sm text-slate-600">
-                                {audit.status.replaceAll('_', ' ')}
+                                {statusLabel(audit.status)}
                                 {audit.program ? ` · ${audit.program.year} ${audit.program.title}` : ''}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {can.update ? (
                                 <Link href={`/iso-22000/audits/${audit.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                    Edit plan
+                                    {t('iso22000.audits.edit_plan')}
                                 </Link>
                             ) : null}
                             {can.close ? (
@@ -119,38 +132,38 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                     className="rounded-md border border-slate-300 px-3 py-1.5 text-sm"
                                     onClick={() => router.post(`/iso-22000/audits/${audit.id}/close`)}
                                 >
-                                    Close audit
+                                    {t('iso22000.audits.close')}
                                 </button>
                             ) : null}
                         </div>
                     </div>
 
                     <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
-                        <Item label="Scope" value={audit.scope} />
-                        <Item label="Criteria" value={audit.criteria} />
-                        <Item label="Planned start" value={audit.planned_start} />
-                        <Item label="Planned end" value={audit.planned_end} />
-                        <Item label="Auditor" value={audit.auditor} />
-                        <Item label="Responsible person" value={audit.responsible_user} />
-                        <Item label="Created by" value={audit.creator} />
+                        <Item label={t('ui.common.scope')} value={audit.scope} />
+                        <Item label={t('ui.common.criteria')} value={audit.criteria} />
+                        <Item label={t('iso22000.audits.planned_start')} value={audit.planned_start} />
+                        <Item label={t('iso22000.audits.planned_end')} value={audit.planned_end} />
+                        <Item label={t('ui.common.auditor')} value={audit.auditor} />
+                        <Item label={t('ui.common.responsible_person')} value={audit.responsible_user} />
+                        <Item label={t('ui.common.created_by')} value={audit.creator} />
                     </dl>
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Process-based checklist</h2>
-                    <p className="mt-1 text-sm text-slate-600">HACCP, PRP, CCP and OPRP questions are recorded with evidence. Results start as pending.</p>
+                    <h2 className="text-lg font-semibold">{t('iso22000.audits.process_checklist')}</h2>
+                    <p className="mt-1 text-sm text-slate-600">{t('iso22000.audits.intro')}</p>
                     <div className="mt-4 space-y-4">
                         {audit.checklist_items.map((item) => (
                             <form key={item.id} onSubmit={(event) => saveChecklist(event, item.id)} className="border border-slate-200 px-4 py-4">
                                 <p className="text-xs font-semibold tracking-wide text-teal-800 uppercase">
-                                    {item.area} {item.process_name ? `· ${item.process_name}` : ''}
+                                    {areaLabel(item.area)} {item.process_name ? `· ${item.process_name}` : ''}
                                 </p>
                                 <p className="mt-2 text-sm text-slate-800">{item.question}</p>
                                 <div className="mt-3 grid gap-3 md:grid-cols-3">
                                     <select name="result" defaultValue={item.result} disabled={!can.conduct} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
                                         {options.results.map((result) => (
                                             <option key={result} value={result}>
-                                                {result.replaceAll('_', ' ')}
+                                                {statusLabel(result)}
                                             </option>
                                         ))}
                                     </select>
@@ -158,20 +171,20 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                         name="evidence"
                                         defaultValue={item.evidence ?? ''}
                                         disabled={!can.conduct}
-                                        placeholder="Evidence"
+                                        placeholder={t('ui.common.evidence')}
                                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                                     />
                                     <input
                                         name="notes"
                                         defaultValue={item.notes ?? ''}
                                         disabled={!can.conduct}
-                                        placeholder="Notes"
+                                        placeholder={t('ui.common.notes')}
                                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                                     />
                                 </div>
                                 {can.conduct ? (
                                     <button type="submit" className="mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                        Save checklist item
+                                        {t('iso22000.audits.save_item')}
                                     </button>
                                 ) : null}
                             </form>
@@ -180,7 +193,7 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Findings</h2>
+                    <h2 className="text-lg font-semibold">{t('ui.common.findings')}</h2>
                     {can.conduct ? (
                         <form onSubmit={saveFinding} className="mt-4 space-y-3 border border-slate-200 px-4 py-4">
                             <select
@@ -188,10 +201,10 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                 onChange={(event) => setFinding({ ...finding, iso22000_audit_checklist_item_id: event.target.value })}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                             >
-                                <option value="">No checklist item</option>
+                                <option value="">{t('iso22000.audits.no_checklist')}</option>
                                 {audit.checklist_items.map((item) => (
                                     <option key={item.id} value={item.id}>
-                                        {item.area}: {item.question}
+                                        {areaLabel(item.area)}: {item.question}
                                     </option>
                                 ))}
                             </select>
@@ -202,21 +215,21 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                             >
                                 {options.classifications.map((classification) => (
                                     <option key={classification} value={classification}>
-                                        {classification}
+                                        {statusLabel(classification)}
                                     </option>
                                 ))}
                             </select>
                             <textarea
                                 value={finding.description}
                                 onChange={(event) => setFinding({ ...finding, description: event.target.value })}
-                                placeholder="Finding description"
+                                placeholder={t('iso22000.audits.finding_description')}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                                 rows={3}
                             />
                             <input
                                 value={finding.evidence}
                                 onChange={(event) => setFinding({ ...finding, evidence: event.target.value })}
-                                placeholder="Evidence"
+                                placeholder={t('ui.common.evidence')}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                             />
                             <select
@@ -224,7 +237,7 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                 onChange={(event) => setFinding({ ...finding, responsible_user_id: event.target.value })}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                             >
-                                <option value="">Responsible person</option>
+                                <option value="">{t('ui.common.responsible_person')}</option>
                                 {options.members.map((member) => (
                                     <option key={member.id} value={member.id}>
                                         {member.name}
@@ -234,33 +247,33 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                             <textarea
                                 value={finding.follow_up}
                                 onChange={(event) => setFinding({ ...finding, follow_up: event.target.value })}
-                                placeholder="Follow-up"
+                                placeholder={t('ui.common.follow_up')}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                                 rows={2}
                             />
                             <button type="submit" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                                Record finding
+                                {t('iso22000.audits.record_finding')}
                             </button>
                         </form>
                     ) : null}
 
                     <div className="mt-4 space-y-4">
-                        {audit.findings.length === 0 ? <p className="text-sm text-slate-500">No findings recorded.</p> : null}
+                        {audit.findings.length === 0 ? <p className="text-sm text-slate-500">{t('iso22000.audits.no_findings')}</p> : null}
                         {audit.findings.map((item) => (
                             <form key={item.id} onSubmit={(event) => updateFinding(event, item.id)} className="border border-slate-200 px-4 py-4">
                                 <p className="text-sm font-medium text-slate-900">
-                                    {item.classification} · {item.status.replaceAll('_', ' ')}
+                                    {statusLabel(item.classification)} · {statusLabel(item.status)}
                                 </p>
                                 {item.checklist_question ? (
                                     <p className="mt-1 text-xs text-slate-500">
-                                        {item.checklist_area}: {item.checklist_question}
+                                        {areaLabel(item.checklist_area)}: {item.checklist_question}
                                     </p>
                                 ) : null}
                                 <textarea name="description" defaultValue={item.description} disabled={!can.conduct} className="mt-3 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" rows={2} />
                                 <input type="hidden" name="classification" value={item.classification} />
                                 <input name="evidence" defaultValue={item.evidence ?? ''} disabled={!can.conduct} className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm" />
                                 <select name="responsible_user_id" defaultValue={item.responsible_user_id ?? ''} disabled={!can.conduct} className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
-                                    <option value="">Responsible person</option>
+                                    <option value="">{t('ui.common.responsible_person')}</option>
                                     {options.members.map((member) => (
                                         <option key={member.id} value={member.id}>
                                             {member.name}
@@ -271,7 +284,7 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                 <select name="status" defaultValue={item.status} disabled={!can.conduct} className="mt-2 w-full rounded-md border border-slate-300 px-3 py-2 text-sm">
                                     {options.finding_statuses.map((status) => (
                                         <option key={status} value={status}>
-                                            {status.replaceAll('_', ' ')}
+                                            {statusLabel(status)}
                                         </option>
                                     ))}
                                 </select>
@@ -279,18 +292,18 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                                     <p className="mt-2 text-xs text-slate-500">
                                         {item.iso22000_capa_id ? (
                                             <Link href={`/iso-22000/capa/${item.iso22000_capa_id}`} className="text-teal-800">
-                                                Linked ISO 22000 CAPA #{item.iso22000_capa_id}
+                                                {t('iso22000.audits.linked_capa', { id: item.iso22000_capa_id })}
                                             </Link>
                                         ) : (
                                             <Link href={`/iso-22000/capa/create?finding_id=${item.id}`} className="text-teal-800">
-                                                Register ISO 22000 CAPA for this finding
+                                                {t('iso22000.audits.register_capa')}
                                             </Link>
                                         )}
                                     </p>
                                 ) : null}
                                 {can.conduct ? (
                                     <button type="submit" className="mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                        Update finding
+                                        {t('iso22000.audits.update_finding')}
                                     </button>
                                 ) : null}
                             </form>
@@ -299,31 +312,31 @@ export default function Show({ organization, audit, options, can }: ShowProps) {
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Audit report and follow-up</h2>
+                    <h2 className="text-lg font-semibold">{t('iso22000.audits.report')}</h2>
                     {can.report ? (
                         <form onSubmit={saveReport} className="mt-4 space-y-3">
                             <textarea
                                 value={report.report_summary}
                                 onChange={(event) => setReport({ ...report, report_summary: event.target.value })}
-                                placeholder="Report summary"
+                                placeholder={t('iso22000.audits.report_summary')}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                                 rows={4}
                             />
                             <textarea
                                 value={report.follow_up}
                                 onChange={(event) => setReport({ ...report, follow_up: event.target.value })}
-                                placeholder="Follow-up"
+                                placeholder={t('ui.common.follow_up')}
                                 className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
                                 rows={3}
                             />
                             <button type="submit" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                                Save report
+                                {t('iso22000.audits.save_report')}
                             </button>
                         </form>
                     ) : (
                         <dl className="mt-4 grid gap-4 text-sm">
-                            <Item label="Report summary" value={audit.report_summary} />
-                            <Item label="Follow-up" value={audit.follow_up} />
+                            <Item label={t('iso22000.audits.report_summary')} value={audit.report_summary} />
+                            <Item label={t('ui.common.follow_up')} value={audit.follow_up} />
                         </dl>
                     )}
                 </div>

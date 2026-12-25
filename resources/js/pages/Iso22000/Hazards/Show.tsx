@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type ShowProps = {
@@ -38,6 +39,19 @@ type ShowProps = {
 };
 
 export default function Show({ organization, hazard, can }: ShowProps) {
+    const { t, statusLabel } = useI18n();
+
+    function scaleLabel(kind: 'severity' | 'likelihood', value: string | null): string | null {
+        if (!value) {
+            return null;
+        }
+
+        const key = `iso22000.scales.${kind}.${value}`;
+        const translated = t(key);
+
+        return translated === key ? value : translated;
+    }
+
     return (
         <AppLayout>
             <Head title={hazard.hazard_name} />
@@ -49,60 +63,60 @@ export default function Show({ organization, hazard, can }: ShowProps) {
                         <div>
                             <h1 className="text-3xl font-semibold text-slate-900">{hazard.hazard_name}</h1>
                             <p className="mt-2 text-sm text-slate-600">
-                                {hazard.hazard_type} · {hazard.status} · revision {hazard.revision} · decision{' '}
-                                {hazard.control_decision.replaceAll('_', ' ')}
+                                {statusLabel(hazard.hazard_type)} · {statusLabel(hazard.status)} · {t('ui.common.revision_number', { number: hazard.revision })} ·{' '}
+                                {t('ui.common.decision')} {statusLabel(hazard.control_decision)}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {can.update ? (
                                 <Link href={`/iso-22000/hazards/${hazard.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                    Edit
+                                    {t('ui.common.edit')}
                                 </Link>
                             ) : null}
                             {can.submit ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/hazards/${hazard.id}/submit`)}>
-                                    Submit
+                                    {t('ui.common.submit')}
                                 </button>
                             ) : null}
                             {can.review ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/hazards/${hazard.id}/review`)}>
-                                    Mark reviewed
+                                    {t('iso22000.hazards.mark_reviewed')}
                                 </button>
                             ) : null}
                             {can.archive ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/hazards/${hazard.id}/archive`)}>
-                                    Archive
+                                    {t('ui.common.archive')}
                                 </button>
                             ) : null}
                         </div>
                     </div>
 
                     <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
-                        <Item label="Process step" value={hazard.process_step} />
-                        <Item label="Product" value={hazard.product} />
-                        <Item label="Source" value={hazard.source} />
-                        <Item label="Cause" value={hazard.cause} />
-                        <Item label="Severity" value={hazard.severity} />
-                        <Item label="Likelihood" value={hazard.likelihood} />
-                        <Item label="Risk evaluation" value={hazard.risk_evaluation} />
-                        <Item label="Evaluation justification" value={hazard.evaluation_justification} />
-                        <Item label="Existing control measures" value={hazard.existing_control_measures} />
-                        <Item label="Additional control measures" value={hazard.additional_control_measures} />
-                        <Item label="Decision justification" value={hazard.decision_justification} />
-                        <Item label="Responsible person" value={hazard.responsible_user} />
-                        <Item label="Created by" value={hazard.creator} />
-                        <Item label="Reviewed by" value={hazard.reviewer ? `${hazard.reviewer} · ${hazard.reviewed_at}` : null} />
+                        <Item label={t('iso22000.hazards.process_step')} value={hazard.process_step} />
+                        <Item label={t('iso22000.hazards.product')} value={hazard.product} />
+                        <Item label={t('iso22000.hazards.source')} value={hazard.source} />
+                        <Item label={t('iso22000.hazards.cause')} value={hazard.cause} />
+                        <Item label={t('iso22000.hazards.severity')} value={scaleLabel('severity', hazard.severity)} />
+                        <Item label={t('iso22000.hazards.likelihood')} value={scaleLabel('likelihood', hazard.likelihood)} />
+                        <Item label={t('iso22000.hazards.evaluation')} value={hazard.risk_evaluation} />
+                        <Item label={t('iso22000.hazards.evaluation_justification')} value={hazard.evaluation_justification} />
+                        <Item label={t('iso22000.hazards.existing_controls')} value={hazard.existing_control_measures} />
+                        <Item label={t('iso22000.hazards.additional_controls')} value={hazard.additional_control_measures} />
+                        <Item label={t('iso22000.hazards.decision_justification')} value={hazard.decision_justification} />
+                        <Item label={t('ui.common.responsible_person')} value={hazard.responsible_user} />
+                        <Item label={t('ui.common.created_by')} value={hazard.creator} />
+                        <Item label={t('ui.common.reviewed_by')} value={hazard.reviewer ? `${hazard.reviewer} · ${hazard.reviewed_at}` : null} />
                     </dl>
-                    <p className="mt-4 text-sm text-slate-500">CCP or OPRP classification is recorded only when a justified decision is entered.</p>
+                    <p className="mt-4 text-sm text-slate-500">{t('iso22000.hazards.decision_recorded')}</p>
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Review history</h2>
+                    <h2 className="text-lg font-semibold">{t('ui.common.review_history')}</h2>
                     <ul className="mt-3 space-y-2 text-sm">
                         {hazard.reviews.map((review) => (
                             <li key={review.revision_number} className="border border-slate-200 px-3 py-2">
-                                Revision {review.revision_number} · {review.status} · {review.change_summary} · decision{' '}
-                                {review.control_decision ?? 'undecided'} · {review.changed_by} · {review.created_at}
+                                {t('ui.common.revision_number', { number: review.revision_number })} · {statusLabel(review.status)} · {review.change_summary} · {t('ui.common.decision')}{' '}
+                                {statusLabel(review.control_decision ?? 'undecided')} · {review.changed_by} · {review.created_at}
                             </li>
                         ))}
                     </ul>

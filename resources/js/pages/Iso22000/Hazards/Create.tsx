@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import Form, { type HazardFormData } from '@/pages/Iso22000/Hazards/Form';
 
@@ -16,6 +17,7 @@ type CreateProps = {
 };
 
 export default function Create({ organization, options }: CreateProps) {
+    const { t } = useI18n();
     const [data, setData] = useState<HazardFormData>({
         process_step: '',
         product: '',
@@ -50,11 +52,11 @@ export default function Create({ organization, options }: CreateProps) {
 
     return (
         <AppLayout>
-            <Head title="New ISO 22000 hazard" />
+            <Head title={t('iso22000.hazards.new')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">New hazard analysis</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso22000.hazards.create')}</h1>
 
                 <form
                     onSubmit={(event: FormEvent) => {
@@ -67,7 +69,7 @@ export default function Create({ organization, options }: CreateProps) {
 
                     <div className="flex flex-wrap gap-3">
                         <button type="submit" disabled={processing} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Save draft
+                            {t('ui.common.save_draft')}
                         </button>
                         <button
                             type="button"
@@ -75,10 +77,10 @@ export default function Create({ organization, options }: CreateProps) {
                             onClick={() => submit('submitted')}
                             className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white"
                         >
-                            Submit
+                            {t('ui.common.submit')}
                         </button>
                         <Link href="/iso-22000/hazards" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

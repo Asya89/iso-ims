@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type ShowProps = {
@@ -40,8 +41,16 @@ type ShowProps = {
 };
 
 export default function Show({ organization, capa, can }: ShowProps) {
+    const { t, statusLabel } = useI18n();
     const [verification, setVerification] = useState('');
     const [closureNotes, setClosureNotes] = useState('');
+
+    function sourceLabel(source: string): string {
+        const key = `iso22000.capa.sources.${source}`;
+        const value = t(key);
+
+        return value === key ? statusLabel(source) : value;
+    }
 
     function verify(event: FormEvent) {
         event.preventDefault();
@@ -55,54 +64,54 @@ export default function Show({ organization, capa, can }: ShowProps) {
 
     return (
         <AppLayout>
-            <Head title="ISO 22000 CAPA" />
+            <Head title={t('iso22000.capa.title')} />
 
             <section className="space-y-6">
                 <div className="border border-slate-200 bg-white px-6 py-6">
                     <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
                     <div className="mt-2 flex flex-wrap items-start justify-between gap-4">
                         <div>
-                            <h1 className="text-3xl font-semibold text-slate-900">ISO 22000 CAPA</h1>
+                            <h1 className="text-3xl font-semibold text-slate-900">{t('iso22000.capa.title')}</h1>
                             <p className="mt-2 text-sm text-slate-600">
-                                {capa.source.replaceAll('_', ' ')} · {capa.status.replaceAll('_', ' ')} · revision {capa.revision}
-                                {capa.overdue ? ' · overdue' : ''}
+                                {sourceLabel(capa.source)} · {statusLabel(capa.status)} · {t('ui.common.revision_number', { number: capa.revision })}
+                                {capa.overdue ? ` · ${t('ui.common.overdue_inline')}` : ''}
                             </p>
                         </div>
                         <div className="flex flex-wrap gap-2">
                             {can.update ? (
                                 <Link href={`/iso-22000/capa/${capa.id}/edit`} className="rounded-md border border-slate-300 px-3 py-1.5 text-sm">
-                                    Edit
+                                    {t('ui.common.edit')}
                                 </Link>
                             ) : null}
                             {can.submit ? (
                                 <button type="button" className="rounded-md border border-slate-300 px-3 py-1.5 text-sm" onClick={() => router.post(`/iso-22000/capa/${capa.id}/submit`)}>
-                                    Submit for verification
+                                    {t('iso22000.capa.submit_verification')}
                                 </button>
                             ) : null}
                         </div>
                     </div>
 
                     <dl className="mt-6 grid gap-4 text-sm md:grid-cols-2">
-                        <Item label="Description" value={capa.description} />
-                        <Item label="Evidence" value={capa.evidence} />
-                        <Item label="Immediate correction" value={capa.immediate_correction} />
-                        <Item label="Containment" value={capa.containment} />
-                        <Item label="Root cause analysis" value={capa.root_cause} />
-                        <Item label="Corrective action plan" value={capa.corrective_action_plan} />
-                        <Item label="Responsible person" value={capa.responsible_user} />
-                        <Item label="Deadline" value={capa.deadline} />
-                        <Item label="Implementation evidence" value={capa.implementation_evidence} />
-                        <Item label="Effectiveness verification" value={capa.effectiveness_verification} />
-                        <Item label="Verified by" value={capa.effectiveness_verified_by ? `${capa.effectiveness_verified_by} · ${capa.effectiveness_verified_at}` : null} />
-                        <Item label="Closure approval" value={capa.closed_by ? `${capa.closed_by} · ${capa.closed_at}` : null} />
-                        <Item label="Closure notes" value={capa.closure_notes} />
-                        <Item label="Created by" value={capa.creator} />
+                        <Item label={t('ui.common.description')} value={capa.description} />
+                        <Item label={t('ui.common.evidence')} value={capa.evidence} />
+                        <Item label={t('iso22000.capa.immediate')} value={capa.immediate_correction} />
+                        <Item label={t('iso22000.capa.containment')} value={capa.containment} />
+                        <Item label={t('iso22000.capa.root_cause')} value={capa.root_cause} />
+                        <Item label={t('iso22000.capa.plan')} value={capa.corrective_action_plan} />
+                        <Item label={t('ui.common.responsible_person')} value={capa.responsible_user} />
+                        <Item label={t('iso22000.capa.deadline')} value={capa.deadline} />
+                        <Item label={t('iso22000.capa.implementation')} value={capa.implementation_evidence} />
+                        <Item label={t('iso22000.capa.effectiveness')} value={capa.effectiveness_verification} />
+                        <Item label={t('ui.common.verified_by')} value={capa.effectiveness_verified_by ? `${capa.effectiveness_verified_by} · ${capa.effectiveness_verified_at}` : null} />
+                        <Item label={t('iso22000.capa.closure')} value={capa.closed_by ? `${capa.closed_by} · ${capa.closed_at}` : null} />
+                        <Item label={t('iso22000.capa.closure_notes')} value={capa.closure_notes} />
+                        <Item label={t('ui.common.created_by')} value={capa.creator} />
                     </dl>
 
                     <div className="mt-4 space-y-2 text-sm">
                         {capa.finding ? (
                             <p>
-                                Linked audit finding:{' '}
+                                {t('iso22000.capa.linked_finding')}:{' '}
                                 <Link href={`/iso-22000/audits/${capa.finding.audit_id}`} className="text-teal-800">
                                     #{capa.finding.id} {capa.finding.description}
                                 </Link>
@@ -110,7 +119,7 @@ export default function Show({ organization, capa, can }: ShowProps) {
                         ) : null}
                         {capa.hazard ? (
                             <p>
-                                Linked hazard:{' '}
+                                {t('iso22000.capa.linked_hazard')}:{' '}
                                 <Link href={`/iso-22000/hazards/${capa.hazard.id}`} className="text-teal-800">
                                     {capa.hazard.hazard_name}
                                 </Link>
@@ -121,7 +130,7 @@ export default function Show({ organization, capa, can }: ShowProps) {
 
                 {can.verify ? (
                     <form onSubmit={verify} className="border border-slate-200 bg-white px-6 py-6">
-                        <h2 className="text-lg font-semibold">Effectiveness verification</h2>
+                        <h2 className="text-lg font-semibold">{t('iso22000.capa.effectiveness')}</h2>
                         <textarea
                             value={verification}
                             onChange={(event) => setVerification(event.target.value)}
@@ -129,14 +138,14 @@ export default function Show({ organization, capa, can }: ShowProps) {
                             rows={3}
                         />
                         <button type="submit" className="mt-3 rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Record verification
+                            {t('iso22000.capa.record_verification')}
                         </button>
                     </form>
                 ) : null}
 
                 {can.close ? (
                     <form onSubmit={close} className="border border-slate-200 bg-white px-6 py-6">
-                        <h2 className="text-lg font-semibold">Closure approval</h2>
+                        <h2 className="text-lg font-semibold">{t('iso22000.capa.closure')}</h2>
                         <textarea
                             value={closureNotes}
                             onChange={(event) => setClosureNotes(event.target.value)}
@@ -144,17 +153,17 @@ export default function Show({ organization, capa, can }: ShowProps) {
                             rows={3}
                         />
                         <button type="submit" className="mt-3 rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Approve closure
+                            {t('iso22000.capa.approve_closure')}
                         </button>
                     </form>
                 ) : null}
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Change history</h2>
+                    <h2 className="text-lg font-semibold">{t('ui.common.change_history')}</h2>
                     <ul className="mt-3 space-y-2 text-sm">
                         {capa.reviews.map((review) => (
                             <li key={review.revision_number} className="border border-slate-200 px-3 py-2">
-                                Revision {review.revision_number} · {review.status.replaceAll('_', ' ')} · {review.change_summary} · {review.changed_by} · {review.created_at}
+                                {t('ui.common.revision_number', { number: review.revision_number })} · {statusLabel(review.status)} · {review.change_summary} · {review.changed_by} · {review.created_at}
                             </li>
                         ))}
                     </ul>

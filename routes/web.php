@@ -5,13 +5,18 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\Iso22000AuditController;
 use App\Http\Controllers\Iso22000CapaController;
+use App\Http\Controllers\Iso22000DocumentController;
 use App\Http\Controllers\Iso22000HazardController;
 use App\Http\Controllers\Iso22000RegisterController;
+use App\Http\Controllers\Iso22000ReportController;
 use App\Http\Controllers\Iso27001AuditController;
 use App\Http\Controllers\Iso27001CapaController;
+use App\Http\Controllers\Iso27001DocumentController;
 use App\Http\Controllers\Iso27001RegisterController;
+use App\Http\Controllers\Iso27001ReportController;
 use App\Http\Controllers\Iso27001RiskController;
 use App\Http\Controllers\ModuleController;
 use App\Http\Controllers\NotificationController;
@@ -21,7 +26,27 @@ use App\Http\Controllers\TaskController;
 use App\Http\Controllers\WorkspaceController;
 use Illuminate\Support\Facades\Route;
 
+foreach ([
+    'organization',
+    'document',
+    'version',
+    'template',
+    'record',
+    'attachment',
+    'hazard',
+    'risk',
+    'audit',
+    'item',
+    'finding',
+    'capa',
+    'task',
+    'notification',
+] as $parameter) {
+    Route::pattern($parameter, '[0-9]+');
+}
+
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::post('/locale', [LocaleController::class, 'update'])->name('locale.update');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthenticatedSessionController::class, 'create'])->name('login');
@@ -57,14 +82,12 @@ Route::middleware('auth')->group(function () {
             ->name('modules.show');
 
         Route::get('/documents', [DocumentController::class, 'index'])->name('documents');
-        Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
-        Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
-        Route::get('/documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
-        Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])->name('documents.edit');
-        Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
-        Route::post('/documents/{document}/archive', [DocumentController::class, 'archive'])->name('documents.archive');
-        Route::post('/documents/{document}/versions', [DocumentController::class, 'storeVersion'])->name('documents.versions.store');
+        Route::get('/documents/{document}', [DocumentController::class, 'show'])
+            ->whereNumber('document')
+            ->name('documents.show');
         Route::get('/documents/{document}/versions/{version}/download', [DocumentController::class, 'download'])
+            ->whereNumber('document')
+            ->whereNumber('version')
             ->name('documents.versions.download');
 
         Route::prefix('iso-22000/registers')->name('iso22000.registers.')->group(function () {
@@ -133,6 +156,48 @@ Route::middleware('auth')->group(function () {
             Route::put('/{audit}/findings/{finding}', [Iso22000AuditController::class, 'updateFinding'])->name('findings.update');
             Route::post('/{audit}/report', [Iso22000AuditController::class, 'report'])->name('report');
             Route::post('/{audit}/close', [Iso22000AuditController::class, 'close'])->name('close');
+        });
+
+        Route::prefix('iso-22000/documents')->name('iso22000.documents.')->group(function () {
+            Route::get('/', [Iso22000DocumentController::class, 'index'])->name('index');
+            Route::get('/create', [Iso22000DocumentController::class, 'create'])->name('create');
+            Route::post('/', [Iso22000DocumentController::class, 'store'])->name('store');
+            Route::get('/{document}', [Iso22000DocumentController::class, 'show'])->name('show');
+            Route::get('/{document}/edit', [Iso22000DocumentController::class, 'edit'])->name('edit');
+            Route::put('/{document}', [Iso22000DocumentController::class, 'update'])->name('update');
+            Route::post('/{document}/versions', [Iso22000DocumentController::class, 'storeVersion'])->name('versions.store');
+            Route::post('/{document}/submit', [Iso22000DocumentController::class, 'submit'])->name('submit');
+            Route::post('/{document}/decide', [Iso22000DocumentController::class, 'decide'])->name('decide');
+            Route::post('/{document}/obsolete', [Iso22000DocumentController::class, 'obsolete'])->name('obsolete');
+            Route::get('/{document}/versions/{version}/download', [Iso22000DocumentController::class, 'download'])
+                ->name('versions.download');
+        });
+
+        Route::prefix('iso-27001/documents')->name('iso27001.documents.')->group(function () {
+            Route::get('/', [Iso27001DocumentController::class, 'index'])->name('index');
+            Route::get('/create', [Iso27001DocumentController::class, 'create'])->name('create');
+            Route::post('/', [Iso27001DocumentController::class, 'store'])->name('store');
+            Route::get('/{document}', [Iso27001DocumentController::class, 'show'])->name('show');
+            Route::get('/{document}/edit', [Iso27001DocumentController::class, 'edit'])->name('edit');
+            Route::put('/{document}', [Iso27001DocumentController::class, 'update'])->name('update');
+            Route::post('/{document}/versions', [Iso27001DocumentController::class, 'storeVersion'])->name('versions.store');
+            Route::post('/{document}/submit', [Iso27001DocumentController::class, 'submit'])->name('submit');
+            Route::post('/{document}/decide', [Iso27001DocumentController::class, 'decide'])->name('decide');
+            Route::post('/{document}/obsolete', [Iso27001DocumentController::class, 'obsolete'])->name('obsolete');
+            Route::get('/{document}/versions/{version}/download', [Iso27001DocumentController::class, 'download'])
+                ->name('versions.download');
+        });
+
+        Route::prefix('iso-22000/reports')->name('iso22000.reports.')->group(function () {
+            Route::get('/', [Iso22000ReportController::class, 'index'])->name('index');
+            Route::get('/{report}', [Iso22000ReportController::class, 'show'])->name('show');
+            Route::get('/{report}/export/{format}', [Iso22000ReportController::class, 'export'])->name('export');
+        });
+
+        Route::prefix('iso-27001/reports')->name('iso27001.reports.')->group(function () {
+            Route::get('/', [Iso27001ReportController::class, 'index'])->name('index');
+            Route::get('/{report}', [Iso27001ReportController::class, 'show'])->name('show');
+            Route::get('/{report}/export/{format}', [Iso27001ReportController::class, 'export'])->name('export');
         });
 
         Route::prefix('iso-22000/capa')->name('iso22000.capa.')->group(function () {

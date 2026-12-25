@@ -30,6 +30,8 @@ export type AuthPermissions = {
 
 export type SharedPageProps = {
     name: string;
+    locale: 'hy' | 'en';
+    translations: Record<string, unknown>;
     auth: {
         user: AuthUser | null;
         organization: AuthOrganization | null;

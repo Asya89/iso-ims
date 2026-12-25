@@ -1,5 +1,6 @@
 import { FormEvent } from 'react';
 import { Head, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import TaskForm, { type TaskFormData } from '@/pages/Tasks/Form';
 
@@ -36,6 +37,7 @@ type EditProps = {
 };
 
 export default function Edit({ organization, task, options, can }: EditProps) {
+    const { t } = useI18n();
     const form = useForm<TaskFormData>({
         title: task.title,
         description: task.description ?? '',
@@ -60,18 +62,18 @@ export default function Edit({ organization, task, options, can }: EditProps) {
 
     return (
         <AppLayout>
-            <Head title={`Edit ${task.title}`} />
+            <Head title={t('ui.tasks.edit')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Edit task</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('ui.tasks.edit')}</h1>
                 <TaskForm
                     data={form.data}
                     errors={form.errors}
                     processing={form.processing}
                     options={options}
                     canAssign={can.assign}
-                    submitLabel="Save task"
+                    submitLabel={t('ui.tasks.save')}
                     onChange={(field, value) => form.setData(field, value as never)}
                     onSubmit={submit}
                     cancelHref={`/tasks/${task.id}`}

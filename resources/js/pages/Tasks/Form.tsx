@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import { Link } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 
 type Option = { value: string; label: string };
 type Member = { id: number; name: string };
@@ -55,14 +56,22 @@ export default function TaskForm({
     onSubmit,
     cancelHref,
 }: TaskFormProps) {
+    const { t, statusLabel } = useI18n();
     const registerRecords = options.register_records.filter(
         (record) => !data.standard_id || record.standard_id === Number(data.standard_id),
     );
 
+    function frequencyLabel(value: string, fallback: string): string {
+        const key = `ui.tasks.${value}`;
+        const translated = t(key);
+
+        return translated === key ? fallback : translated;
+    }
+
     return (
         <form onSubmit={onSubmit} className="mt-6 grid gap-4 md:grid-cols-2">
             <label className="block text-sm md:col-span-2">
-                <span className="text-slate-700">Title</span>
+                <span className="text-slate-700">{t('ui.common.title')}</span>
                 <input
                     value={data.title}
                     onChange={(event) => onChange('title', event.target.value)}
@@ -72,7 +81,7 @@ export default function TaskForm({
                 {errors.title ? <span className="mt-1 block text-red-700">{errors.title}</span> : null}
             </label>
             <label className="block text-sm md:col-span-2">
-                <span className="text-slate-700">Description</span>
+                <span className="text-slate-700">{t('ui.common.description')}</span>
                 <textarea
                     value={data.description}
                     onChange={(event) => onChange('description', event.target.value)}
@@ -81,14 +90,14 @@ export default function TaskForm({
                 />
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">ISO standard</span>
+                <span className="text-slate-700">{t('ui.modules.standard')}</span>
                 <select
                     value={data.standard_id}
                     onChange={(event) => onChange('standard_id', Number(event.target.value))}
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                     required
                 >
-                    <option value="">Select a standard</option>
+                    <option value="">{t('ui.tasks.select_standard')}</option>
                     {options.standards.map((standard) => (
                         <option key={standard.id} value={standard.id}>
                             {standard.name}
@@ -98,7 +107,7 @@ export default function TaskForm({
                 {errors.standard_id ? <span className="mt-1 block text-red-700">{errors.standard_id}</span> : null}
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">Responsible user</span>
+                <span className="text-slate-700">{t('ui.common.responsible_user')}</span>
                 <select
                     value={data.responsible_user_id}
                     onChange={(event) => onChange('responsible_user_id', Number(event.target.value))}
@@ -117,7 +126,7 @@ export default function TaskForm({
                 ) : null}
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">Priority</span>
+                <span className="text-slate-700">{t('ui.common.priority')}</span>
                 <select
                     value={data.priority}
                     onChange={(event) => onChange('priority', event.target.value)}
@@ -125,14 +134,14 @@ export default function TaskForm({
                 >
                     {options.priorities.map((priority) => (
                         <option key={priority.value} value={priority.value}>
-                            {priority.label}
+                            {statusLabel(priority.value)}
                         </option>
                     ))}
                 </select>
             </label>
             {options.statuses ? (
                 <label className="block text-sm">
-                    <span className="text-slate-700">Status</span>
+                    <span className="text-slate-700">{t('ui.common.status')}</span>
                     <select
                         value={data.status}
                         onChange={(event) => onChange('status', event.target.value)}
@@ -140,14 +149,14 @@ export default function TaskForm({
                     >
                         {options.statuses.map((status) => (
                             <option key={status.value} value={status.value}>
-                                {status.label}
+                                {statusLabel(status.value)}
                             </option>
                         ))}
                     </select>
                 </label>
             ) : null}
             <label className="block text-sm">
-                <span className="text-slate-700">Start date</span>
+                <span className="text-slate-700">{t('ui.common.start_date')}</span>
                 <input
                     type="date"
                     value={data.start_date}
@@ -156,7 +165,7 @@ export default function TaskForm({
                 />
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">Due date</span>
+                <span className="text-slate-700">{t('ui.common.due_date')}</span>
                 <input
                     type="date"
                     value={data.due_date}
@@ -167,13 +176,13 @@ export default function TaskForm({
                 {errors.due_date ? <span className="mt-1 block text-red-700">{errors.due_date}</span> : null}
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">Linked document</span>
+                <span className="text-slate-700">{t('ui.tasks.linked_document')}</span>
                 <select
                     value={data.document_id}
                     onChange={(event) => onChange('document_id', event.target.value ? Number(event.target.value) : '')}
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                 >
-                    <option value="">None</option>
+                    <option value="">{t('ui.common.none')}</option>
                     {options.documents.map((document) => (
                         <option key={document.id} value={document.id}>
                             {document.label}
@@ -182,7 +191,7 @@ export default function TaskForm({
                 </select>
             </label>
             <label className="block text-sm">
-                <span className="text-slate-700">Linked register record</span>
+                <span className="text-slate-700">{t('ui.tasks.linked_register')}</span>
                 <select
                     value={data.register_record_id}
                     onChange={(event) =>
@@ -190,7 +199,7 @@ export default function TaskForm({
                     }
                     className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                 >
-                    <option value="">None</option>
+                    <option value="">{t('ui.common.none')}</option>
                     {registerRecords.map((record) => (
                         <option key={record.id} value={record.id}>
                             {record.label}
@@ -204,22 +213,22 @@ export default function TaskForm({
                     checked={data.is_recurring}
                     onChange={(event) => onChange('is_recurring', event.target.checked)}
                 />
-                Recurring task
+                {t('ui.tasks.recurring_task')}
             </label>
             {data.is_recurring ? (
                 <>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Frequency</span>
+                        <span className="text-slate-700">{t('ui.tasks.frequency')}</span>
                         <select
                             value={data.recurrence_frequency}
                             onChange={(event) => onChange('recurrence_frequency', event.target.value)}
                             className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
                             required
                         >
-                            <option value="">Select frequency</option>
+                            <option value="">{t('ui.tasks.select_frequency')}</option>
                             {options.frequencies.map((frequency) => (
                                 <option key={frequency.value} value={frequency.value}>
-                                    {frequency.label}
+                                    {frequencyLabel(frequency.value, frequency.label)}
                                 </option>
                             ))}
                         </select>
@@ -228,7 +237,7 @@ export default function TaskForm({
                         ) : null}
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Interval</span>
+                        <span className="text-slate-700">{t('ui.tasks.interval')}</span>
                         <input
                             type="number"
                             min={1}
@@ -238,7 +247,7 @@ export default function TaskForm({
                         />
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Recurrence ends on</span>
+                        <span className="text-slate-700">{t('ui.tasks.recurrence_ends')}</span>
                         <input
                             type="date"
                             value={data.recurrence_ends_on}
@@ -257,7 +266,7 @@ export default function TaskForm({
                     {submitLabel}
                 </button>
                 <Link href={cancelHref} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                    Cancel
+                    {t('ui.common.cancel')}
                 </Link>
             </div>
         </form>

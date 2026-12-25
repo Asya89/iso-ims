@@ -54,7 +54,16 @@ class Iso22000RegisterExporter
      */
     private function headerRow(): array
     {
-        return ['ID', 'Date', 'Standard', 'Template', 'Status', 'Responsible', 'Revision', 'Data'];
+        return [
+            __('ui.export.id'),
+            __('ui.export.date'),
+            __('ui.export.standard'),
+            __('ui.export.template'),
+            __('ui.export.status'),
+            __('ui.export.responsible'),
+            __('ui.export.revision'),
+            __('ui.export.data'),
+        ];
     }
 
     /**
@@ -66,8 +75,8 @@ class Iso22000RegisterExporter
             (string) $record->id,
             optional($record->record_date)?->toDateString() ?? '',
             'ISO 22000',
-            $record->template?->name_hy ?? $record->template?->name ?? '',
-            $record->status->value,
+            RegisterTemplateLocalizer::name('iso22000', $record->template?->code, $record->template?->name, $record->template?->name_hy),
+            $this->statusLabel($record->status->value),
             $record->responsibleUser?->name ?? '',
             (string) $record->current_revision,
             json_encode($record->data, JSON_UNESCAPED_UNICODE) ?: '',
@@ -79,22 +88,23 @@ class Iso22000RegisterExporter
      */
     private function pdfLines(Iso22000RegisterRecord $record): array
     {
+        $localized = app(Iso22000RegisterLocalizer::class);
         $lines = [
-            'ISO 22000 register record',
-            ($record->template?->name_hy ?? '').' / '.($record->template?->name ?? ''),
-            'Organization record #'.$record->id,
-            'Date: '.(optional($record->record_date)?->toDateString() ?? ''),
-            'Status: '.$record->status->value,
-            'Responsible: '.($record->responsibleUser?->name ?? ''),
-            'Template version: '.($record->templateVersion?->version_number ?? ''),
-            'Revision: '.$record->current_revision,
-            'Authenticated confirmation is not a legally valid electronic signature.',
+            'ISO 22000 '.__('ui.export.record'),
+            RegisterTemplateLocalizer::name('iso22000', $record->template?->code, $record->template?->name, $record->template?->name_hy),
+            __('ui.export.organization_record', ['id' => $record->id]),
+            __('ui.export.date').': '.(optional($record->record_date)?->toDateString() ?? ''),
+            __('ui.export.status').': '.$this->statusLabel($record->status->value),
+            __('ui.export.responsible').': '.($record->responsibleUser?->name ?? ''),
+            __('ui.export.template_version').': '.($record->templateVersion?->version_number ?? ''),
+            __('ui.export.revision').': '.$record->current_revision,
+            __('ui.common.not_signature'),
             '',
         ];
 
         foreach (app(Iso22000RegisterSchema::class)->fields($record->schema_snapshot ?? []) as $field) {
             $value = $record->data[$field['key']] ?? null;
-            $lines[] = ($field['label_hy'] ?? $field['key']).': '.$this->stringify($value);
+            $lines[] = $localized->fieldLabel($field).': '.$this->stringify($value);
         }
 
         return $lines;
@@ -239,7 +249,7 @@ class Iso22000RegisterExporter
             }
         }
 
-        abort(500, 'A Unicode font is required to export register records.');
+        abort(500, __('ui.errors.unicode_font'));
     }
 
     /**
@@ -314,5 +324,12 @@ class Iso22000RegisterExporter
             .'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             .'<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>'
             .'</Relationships>';
+    }
+
+    private function statusLabel(string $status): string
+    {
+        $translated = __('ui.status.'.$status);
+
+        return $translated === 'ui.status.'.$status ? $status : $translated;
     }
 }

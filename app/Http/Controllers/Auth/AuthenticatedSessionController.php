@@ -25,6 +25,10 @@ class AuthenticatedSessionController extends Controller
         $request->session()->regenerate();
         $currentOrganization->clear();
 
+        if ($request->user()?->locale) {
+            $request->session()->put('locale', $request->user()->locale);
+        }
+
         return redirect()->intended(route('organizations.index'));
     }
 

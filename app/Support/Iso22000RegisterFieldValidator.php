@@ -26,7 +26,7 @@ class Iso22000RegisterFieldValidator
             $type = RegisterFieldType::from($field['type']);
             $required = $requireRequired && ! empty($field['required']);
             $prefix = $required ? ['required'] : ['nullable'];
-            $attributes['fields.'.$key] = $field['label_hy'];
+            $attributes['fields.'.$key] = app(Iso22000RegisterLocalizer::class)->fieldLabel($field);
 
             $rules['fields.'.$key] = match ($type) {
                 RegisterFieldType::Text => [...$prefix, 'string', 'max:5000'],

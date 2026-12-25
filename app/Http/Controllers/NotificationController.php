@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AppNotificationType;
 use App\Models\AppNotification;
 use App\Models\Organization;
 use App\Support\CurrentOrganization;
@@ -31,8 +32,8 @@ class NotificationController extends Controller
             ->map(fn (AppNotification $notification) => [
                 'id' => $notification->id,
                 'type' => $notification->type->value,
-                'title' => $notification->title,
-                'body' => $notification->body,
+                'title' => $this->localizedTitle($notification),
+                'body' => $this->localizedBody($notification),
                 'read_at' => $notification->read_at?->toDayDateTimeString(),
                 'created_at' => $notification->created_at?->toDayDateTimeString(),
                 'task_id' => $notification->task_id,
@@ -87,5 +88,28 @@ class NotificationController extends Controller
         abort_unless($organization !== null, 403);
 
         return $organization;
+    }
+
+    private function localizedTitle(AppNotification $notification): string
+    {
+        return match ($notification->type) {
+            AppNotificationType::Assignment => __('ui.notifications.assignment_title'),
+            AppNotificationType::Overdue => __('ui.notifications.overdue_title'),
+            AppNotificationType::UpcomingDeadline => __('ui.notifications.upcoming_title'),
+        };
+    }
+
+    private function localizedBody(AppNotification $notification): string
+    {
+        $title = $notification->task?->title ?? '';
+
+        return match ($notification->type) {
+            AppNotificationType::Assignment => __('ui.notifications.assignment_body', ['title' => $title]),
+            AppNotificationType::Overdue => __('ui.notifications.overdue_body', ['title' => $title]),
+            AppNotificationType::UpcomingDeadline => __('ui.notifications.upcoming_body', [
+                'title' => $title,
+                'date' => $notification->task?->due_date?->toDateString() ?? '',
+            ]),
+        };
     }
 }

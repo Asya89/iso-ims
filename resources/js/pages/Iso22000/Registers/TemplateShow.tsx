@@ -1,5 +1,6 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import type { RegisterField } from '@/pages/Iso22000/Registers/Fields';
 
@@ -25,6 +26,7 @@ type TemplateShowProps = {
 };
 
 export default function TemplateShow({ organization, template, config, can }: TemplateShowProps) {
+    const { t, localized } = useI18n();
     const form = useForm({
         enabled: config.enabled,
         retention_days: config.retention_days ?? '',
@@ -45,6 +47,13 @@ export default function TemplateShow({ organization, template, config, can }: Te
         form.put(`/iso-22000/registers/templates/${template.id}`);
     }
 
+    function fieldTypeLabel(type: string): string {
+        const key = `iso22000.registers.types.${type}`;
+        const value = t(key);
+
+        return value === key ? type : value;
+    }
+
     return (
         <AppLayout>
             <Head title={template.code} />
@@ -52,26 +61,26 @@ export default function TemplateShow({ organization, template, config, can }: Te
             <section className="space-y-6">
                 <div className="border border-slate-200 bg-white px-6 py-6">
                     <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                    <h1 className="mt-2 text-3xl font-semibold text-slate-900">{template.name_hy}</h1>
+                    <h1 className="mt-2 text-3xl font-semibold text-slate-900">{localized(template.name, template.name_hy)}</h1>
                     <p className="mt-1 text-sm text-slate-600">
-                        {template.code} · {template.name} · version {template.current_version}
+                        {template.code} · {t('ui.common.version_label', { number: template.current_version })}
                     </p>
-                    <p className="mt-3 text-sm text-slate-600">{template.description_hy || template.description}</p>
-                    <p className="mt-2 text-sm text-slate-500">This template is configurable and is not claimed as mandatory.</p>
+                    <p className="mt-3 text-sm text-slate-600">{localized(template.description, template.description_hy)}</p>
+                    <p className="mt-2 text-sm text-slate-500">{t('ui.common.template_configurable')}</p>
                     {can.create ? (
                         <Link href={`/iso-22000/registers/create?template_id=${template.id}`} className="mt-4 inline-block text-sm text-teal-800">
-                            New record
+                            {t('ui.common.new_record')}
                         </Link>
                     ) : null}
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold">Fields</h2>
+                    <h2 className="text-lg font-semibold">{t('ui.common.fields')}</h2>
                     <ul className="mt-4 space-y-2 text-sm">
                         {template.schema.fields.map((field) => (
                             <li key={field.key} className="border border-slate-200 px-3 py-2">
-                                {field.order}. {field.label_hy} · {field.type}
-                                {field.required ? ' · required' : ''}
+                                {field.order}. {field.label || localized(field.label_en, field.label_hy)} · {fieldTypeLabel(field.type)}
+                                {field.required ? ` · ${t('ui.common.required_mark')}` : ''}
                                 {field.unit ? ` · ${field.unit}` : ''}
                             </li>
                         ))}
@@ -80,17 +89,17 @@ export default function TemplateShow({ organization, template, config, can }: Te
 
                 {can.configure ? (
                     <form onSubmit={submit} className="border border-slate-200 bg-white px-6 py-6">
-                        <h2 className="text-lg font-semibold">Organization configuration</h2>
+                        <h2 className="text-lg font-semibold">{t('ui.common.organization_configuration')}</h2>
                         <label className="mt-4 flex items-center gap-2 text-sm">
                             <input
                                 type="checkbox"
                                 checked={form.data.enabled}
                                 onChange={(event) => form.setData('enabled', event.target.checked)}
                             />
-                            Enabled
+                            {t('ui.common.enabled')}
                         </label>
                         <label className="mt-4 block text-sm">
-                            <span className="text-slate-700">Retention period (days)</span>
+                            <span className="text-slate-700">{t('ui.common.retention_days')}</span>
                             <input
                                 type="number"
                                 min={1}
@@ -102,7 +111,7 @@ export default function TemplateShow({ organization, template, config, can }: Te
                         <div className="mt-4 space-y-3">
                             {template.schema.fields.map((field) => (
                                 <div key={field.key} className="grid gap-2 border border-slate-200 px-3 py-3 md:grid-cols-3">
-                                    <p className="text-sm font-medium">{field.label_hy}</p>
+                                    <p className="text-sm font-medium">{field.label || localized(field.label_en, field.label_hy)}</p>
                                     <label className="flex items-center gap-2 text-sm">
                                         <input
                                             type="checkbox"
@@ -117,7 +126,7 @@ export default function TemplateShow({ organization, template, config, can }: Te
                                                 })
                                             }
                                         />
-                                        Required
+                                        {t('ui.common.required')}
                                     </label>
                                     <input
                                         value={form.data.field_overrides[field.key]?.unit ?? ''}
@@ -130,14 +139,14 @@ export default function TemplateShow({ organization, template, config, can }: Te
                                                 },
                                             })
                                         }
-                                        placeholder="Unit"
+                                        placeholder={t('ui.common.unit')}
                                         className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                                     />
                                 </div>
                             ))}
                         </div>
                         <button type="submit" className="mt-4 rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Save configuration
+                            {t('ui.common.save_configuration')}
                         </button>
                     </form>
                 ) : null}

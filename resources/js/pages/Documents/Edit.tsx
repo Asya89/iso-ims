@@ -1,5 +1,6 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type Option = { value: string; label: string };
@@ -25,6 +26,7 @@ type EditProps = {
 };
 
 export default function Edit({ organization, document, options }: EditProps) {
+    const { t } = useI18n();
     const form = useForm({
         title: document.title,
         code: document.code,
@@ -48,17 +50,24 @@ export default function Edit({ organization, document, options }: EditProps) {
         );
     }
 
+    function categoryLabel(value: string, fallback: string): string {
+        const key = `ui.documents_hub.categories.${value}`;
+        const translated = t(key);
+
+        return translated === key ? fallback : translated;
+    }
+
     return (
         <AppLayout>
-            <Head title={`Edit ${document.code}`} />
+            <Head title={t('ui.documents_hub.edit')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Edit document</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('ui.documents_hub.edit')}</h1>
 
                 <form onSubmit={submit} className="mt-6 grid gap-4 md:grid-cols-2">
                     <label className="block text-sm">
-                        <span className="text-slate-700">Title</span>
+                        <span className="text-slate-700">{t('ui.common.title')}</span>
                         <input
                             value={form.data.title}
                             onChange={(event) => form.setData('title', event.target.value)}
@@ -67,7 +76,7 @@ export default function Edit({ organization, document, options }: EditProps) {
                         />
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Code</span>
+                        <span className="text-slate-700">{t('ui.common.code')}</span>
                         <input
                             value={form.data.code}
                             onChange={(event) => form.setData('code', event.target.value)}
@@ -76,7 +85,7 @@ export default function Edit({ organization, document, options }: EditProps) {
                         />
                     </label>
                     <label className="block text-sm md:col-span-2">
-                        <span className="text-slate-700">Description</span>
+                        <span className="text-slate-700">{t('ui.common.description')}</span>
                         <textarea
                             value={form.data.description}
                             onChange={(event) => form.setData('description', event.target.value)}
@@ -85,7 +94,7 @@ export default function Edit({ organization, document, options }: EditProps) {
                         />
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Category</span>
+                        <span className="text-slate-700">{t('ui.common.category')}</span>
                         <select
                             value={form.data.category}
                             onChange={(event) => form.setData('category', event.target.value)}
@@ -93,13 +102,13 @@ export default function Edit({ organization, document, options }: EditProps) {
                         >
                             {options.categories.map((category) => (
                                 <option key={category.value} value={category.value}>
-                                    {category.label}
+                                    {categoryLabel(category.value, category.label)}
                                 </option>
                             ))}
                         </select>
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Responsible user</span>
+                        <span className="text-slate-700">{t('ui.common.responsible_user')}</span>
                         <select
                             value={form.data.responsible_user_id}
                             onChange={(event) => form.setData('responsible_user_id', Number(event.target.value))}
@@ -113,7 +122,7 @@ export default function Edit({ organization, document, options }: EditProps) {
                         </select>
                     </label>
                     <fieldset className="md:col-span-2">
-                        <legend className="text-sm text-slate-700">Linked standards</legend>
+                        <legend className="text-sm text-slate-700">{t('ui.common.linked_standards')}</legend>
                         <div className="mt-2 flex flex-wrap gap-4">
                             {options.standards.map((standard) => (
                                 <label key={standard.id} className="flex items-center gap-2 text-sm">
@@ -133,10 +142,10 @@ export default function Edit({ organization, document, options }: EditProps) {
                             disabled={form.processing}
                             className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white disabled:opacity-60"
                         >
-                            Save changes
+                            {t('ui.common.save_changes')}
                         </button>
                         <Link href={`/documents/${document.id}`} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

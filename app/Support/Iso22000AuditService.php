@@ -52,7 +52,9 @@ class Iso22000AuditService
 
             foreach (Iso22000AuditChecklistCatalog::questions() as $index => $question) {
                 $audit->checklistItems()->create([
-                    ...$question,
+                    'area' => $question['area'],
+                    'process_name' => $question['process_name'],
+                    'question' => $question['question'],
                     'result' => AuditChecklistResult::Pending,
                     'sort_order' => $index + 1,
                 ]);
@@ -142,7 +144,7 @@ class Iso22000AuditService
     {
         if (blank($payload['report_summary'] ?? null)) {
             throw ValidationException::withMessages([
-                'report_summary' => 'An audit report summary is required.',
+                'report_summary' => __('iso22000.messages.report_summary_required'),
             ]);
         }
 
@@ -159,7 +161,7 @@ class Iso22000AuditService
     {
         if (blank($audit->report_summary)) {
             throw ValidationException::withMessages([
-                'report_summary' => 'Record the audit report before closing the audit.',
+                'report_summary' => __('iso22000.messages.report_before_close'),
             ]);
         }
 

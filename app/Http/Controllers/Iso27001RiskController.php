@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Support\CurrentOrganization;
 use App\Support\Iso27001RiskCriteriaService;
 use App\Support\Iso27001RiskService;
+use App\Support\ScaleLocalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -253,10 +254,29 @@ class Iso27001RiskController extends Controller
         return [
             'members' => $this->members($organization),
             'cia_impacts' => collect(CiaImpact::cases())->map(fn (CiaImpact $impact) => $impact->value),
-            'likelihood_scale' => $record->likelihood_scale,
-            'consequence_scale' => $record->consequence_scale,
-            'cia_scale' => $record->cia_scale,
-            'acceptance_criteria' => $record->acceptance_criteria,
+            'likelihood_scale' => ScaleLocalizer::localize(
+                $record->likelihood_scale,
+                'iso27001.scales.likelihood',
+                ScaleLocalizer::iso27001LikelihoodDefaults(),
+            ),
+            'consequence_scale' => ScaleLocalizer::localize(
+                $record->consequence_scale,
+                'iso27001.scales.consequence',
+                ScaleLocalizer::iso27001ConsequenceDefaults(),
+            ),
+            'cia_scale' => ScaleLocalizer::localize(
+                $record->cia_scale,
+                'iso27001.scales.cia',
+                ScaleLocalizer::iso27001CiaDefaults(),
+            ),
+            'acceptance_criteria' => ScaleLocalizer::defaultText(
+                $record->acceptance_criteria,
+                'iso27001.risks.default_acceptance',
+                [
+                    'Record initial and residual risk against the organization acceptance criteria. Treatment and Annex A / SoA references remain organization-specific.',
+                    'Գրանցեք սկզբնական և մնացորդային ռիսկը կազմակերպության ընդունելիության չափանիշների համաձայն։ Մշակումը և Հավելված Ա / Կիրառելիության հայտարարության հղումները մնում են կազմակերպության որոշմամբ։',
+                ],
+            ),
         ];
     }
 

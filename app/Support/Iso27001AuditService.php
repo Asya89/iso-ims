@@ -54,7 +54,10 @@ class Iso27001AuditService
 
             foreach (Iso27001AuditChecklistCatalog::questions() as $index => $question) {
                 $audit->checklistItems()->create([
-                    ...$question,
+                    'clause_reference' => $question['clause_reference'],
+                    'annex_a_reference' => $question['annex_a_reference'],
+                    'soa_reference' => $question['soa_reference'],
+                    'question' => $question['question'],
                     'result' => AuditChecklistResult::Pending,
                     'sort_order' => $index + 1,
                 ]);
@@ -150,7 +153,7 @@ class Iso27001AuditService
     {
         if (blank($payload['report_summary'] ?? null)) {
             throw ValidationException::withMessages([
-                'report_summary' => 'An audit report summary is required.',
+                'report_summary' => __('iso27001.messages.report_summary_required'),
             ]);
         }
 
@@ -167,7 +170,7 @@ class Iso27001AuditService
     {
         if (blank($audit->report_summary)) {
             throw ValidationException::withMessages([
-                'report_summary' => 'Record the audit report before closing the audit.',
+                'report_summary' => __('iso27001.messages.report_before_close'),
             ]);
         }
 

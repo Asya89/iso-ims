@@ -7,7 +7,9 @@ use App\Models\Document;
 use App\Models\Organization;
 use App\Models\Task;
 use App\Support\CurrentOrganization;
+use App\Support\Locale;
 use App\Support\TaskNotificationService;
+use App\Support\TranslationCatalog;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -51,6 +53,8 @@ class HandleInertiaRequests extends Middleware
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'locale' => Locale::current(),
+            'translations' => TranslationCatalog::shared(),
             'auth' => [
                 'user' => $user ? [
                     'id' => $user->id,

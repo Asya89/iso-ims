@@ -1,6 +1,7 @@
 import { FormEvent } from 'react';
 import { Head, Link, router } from '@inertiajs/react';
 import EmptyState from '@/components/EmptyState';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type IndexProps = {
@@ -28,6 +29,8 @@ type IndexProps = {
 };
 
 export default function Index({ organization, programs, audits, filters, options, can }: IndexProps) {
+    const { t, statusLabel } = useI18n();
+
     function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
@@ -36,25 +39,23 @@ export default function Index({ organization, programs, audits, filters, options
 
     return (
         <AppLayout>
-            <Head title="ISO/IEC 27001 Audits" />
+            <Head title={t('iso27001.audits.head')} />
 
             <section className="space-y-6">
                 <div className="border border-slate-200 bg-white px-6 py-6">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
                             <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                            <h1 className="mt-2 text-3xl font-semibold text-slate-900">ISO/IEC 27001 Internal Audits</h1>
-                            <p className="mt-2 text-sm text-slate-600">
-                                Internal audit program, scope, criteria, Annex A and Statement of Applicability references, findings and follow-up.
-                            </p>
+                            <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso27001.audits.title')}</h1>
+                            <p className="mt-2 text-sm text-slate-600">{t('iso27001.audits.program_intro')}</p>
                         </div>
                         {can.create ? (
                             <div className="flex flex-wrap gap-2">
                                 <Link href="/iso-27001/audits/programs/create" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                                    New audit program
+                                    {t('iso27001.audits.new_program_button')}
                                 </Link>
                                 <Link href="/iso-27001/audits/create" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                                    New audit
+                                    {t('iso27001.audits.new_audit_button')}
                                 </Link>
                             </div>
                         ) : null}
@@ -62,16 +63,16 @@ export default function Index({ organization, programs, audits, filters, options
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold text-slate-900">Internal audit program</h2>
+                    <h2 className="text-lg font-semibold text-slate-900">{t('iso27001.audits.program_heading')}</h2>
                     {programs.length === 0 ? (
                         <div className="mt-4">
-                            <EmptyState title="No audit program" description="Create the ISO/IEC 27001 internal audit program. No sample programs are preloaded." />
+                            <EmptyState title={t('iso27001.audits.no_program_title')} description={t('iso27001.audits.program_help')} />
                         </div>
                     ) : (
                         <ul className="mt-4 space-y-2 text-sm">
                             {programs.map((program) => (
                                 <li key={program.id} className="border border-slate-200 px-3 py-2">
-                                    {program.year} · {program.title} · {program.status} · {program.audits_count} audit(s)
+                                    {program.year} · {program.title} · {statusLabel(program.status)} · {t('iso27001.audits.audits_count', { count: program.audits_count })}
                                 </li>
                             ))}
                         </ul>
@@ -79,36 +80,36 @@ export default function Index({ organization, programs, audits, filters, options
                 </div>
 
                 <div className="border border-slate-200 bg-white px-6 py-6">
-                    <h2 className="text-lg font-semibold text-slate-900">Audits</h2>
+                    <h2 className="text-lg font-semibold text-slate-900">{t('iso27001.audits.audits_heading')}</h2>
                     <form onSubmit={submit} className="mt-4 flex flex-wrap gap-3">
                         <select name="status" defaultValue={filters.status} className="rounded-md border border-slate-300 px-3 py-2 text-sm">
-                            <option value="">All statuses</option>
+                            <option value="">{t('ui.common.all_statuses')}</option>
                             {options.statuses.map((status) => (
                                 <option key={status} value={status}>
-                                    {status.replaceAll('_', ' ')}
+                                    {statusLabel(status)}
                                 </option>
                             ))}
                         </select>
                         <button type="submit" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Apply filters
+                            {t('ui.common.filter')}
                         </button>
                     </form>
 
                     {audits.length === 0 ? (
                         <div className="mt-6">
-                            <EmptyState title="No audits recorded" description="Create an audit plan. No completed sample audits are shown." />
+                            <EmptyState title={t('iso27001.audits.empty')} description={t('iso27001.audits.create_help')} />
                         </div>
                     ) : (
                         <div className="mt-6 overflow-x-auto">
                             <table className="min-w-full text-left text-sm">
                                 <thead className="border-b border-slate-200 text-slate-500">
                                     <tr>
-                                        <th className="px-3 py-2 font-medium">Audit</th>
-                                        <th className="px-3 py-2 font-medium">Program</th>
-                                        <th className="px-3 py-2 font-medium">SoA</th>
-                                        <th className="px-3 py-2 font-medium">Status</th>
-                                        <th className="px-3 py-2 font-medium">Auditor</th>
-                                        <th className="px-3 py-2 font-medium">Responsible</th>
+                                        <th className="px-3 py-2 font-medium">{t('iso27001.audits.audit')}</th>
+                                        <th className="px-3 py-2 font-medium">{t('ui.common.program')}</th>
+                                        <th className="px-3 py-2 font-medium">{t('iso27001.audits.soa')}</th>
+                                        <th className="px-3 py-2 font-medium">{t('ui.common.status')}</th>
+                                        <th className="px-3 py-2 font-medium">{t('ui.common.auditor')}</th>
+                                        <th className="px-3 py-2 font-medium">{t('ui.common.responsible')}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -121,7 +122,7 @@ export default function Index({ organization, programs, audits, filters, options
                                             </td>
                                             <td className="px-3 py-3">{audit.program ?? '—'}</td>
                                             <td className="px-3 py-3">{audit.soa_reference ?? '—'}</td>
-                                            <td className="px-3 py-3">{audit.status.replaceAll('_', ' ')}</td>
+                                            <td className="px-3 py-3">{statusLabel(audit.status)}</td>
                                             <td className="px-3 py-3">{audit.auditor}</td>
                                             <td className="px-3 py-3">{audit.responsible_user}</td>
                                         </tr>

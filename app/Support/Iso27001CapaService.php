@@ -70,13 +70,13 @@ class Iso27001CapaService
     {
         if (blank($capa->implementation_evidence)) {
             throw ValidationException::withMessages([
-                'implementation_evidence' => 'Implementation evidence is required before effectiveness verification.',
+                'implementation_evidence' => __('iso27001.messages.implementation_required'),
             ]);
         }
 
         if (blank($capa->root_cause) || blank($capa->corrective_action_plan)) {
             throw ValidationException::withMessages([
-                'root_cause' => 'Root cause analysis and a corrective action plan are required before verification.',
+                'root_cause' => __('iso27001.messages.root_cause_required'),
             ]);
         }
 
@@ -86,7 +86,7 @@ class Iso27001CapaService
                 'current_revision' => $capa->current_revision + 1,
             ]);
 
-            $this->writeReview($capa->fresh(), $user, 'CAPA submitted for effectiveness verification');
+            $this->writeReview($capa->fresh(), $user, __('iso27001.messages.capa_submitted'));
 
             return $capa->fresh();
         });
@@ -99,13 +99,13 @@ class Iso27001CapaService
     {
         if ($capa->status !== CapaStatus::PendingVerification) {
             throw ValidationException::withMessages([
-                'status' => 'Effectiveness can be verified only after implementation evidence is submitted.',
+                'status' => __('iso27001.messages.verify_after_evidence'),
             ]);
         }
 
         if (blank($payload['effectiveness_verification'] ?? null)) {
             throw ValidationException::withMessages([
-                'effectiveness_verification' => 'Effectiveness verification is required.',
+                'effectiveness_verification' => __('iso27001.messages.effectiveness_required'),
             ]);
         }
 
@@ -130,7 +130,7 @@ class Iso27001CapaService
     {
         if (blank($capa->effectiveness_verification) || $capa->effectiveness_verified_at === null) {
             throw ValidationException::withMessages([
-                'effectiveness_verification' => 'Effectiveness must be verified before closure approval.',
+                'effectiveness_verification' => __('iso27001.messages.effectiveness_before_close'),
             ]);
         }
 
@@ -182,7 +182,7 @@ class Iso27001CapaService
 
         if ($source === CapaSource::Audit && blank($findingId)) {
             throw ValidationException::withMessages([
-                'iso27001_audit_finding_id' => 'An ISO/IEC 27001 audit finding is required when the source is an audit.',
+                'iso27001_audit_finding_id' => __('iso27001.messages.finding_required'),
             ]);
         }
 
@@ -194,13 +194,13 @@ class Iso27001CapaService
 
             if (! $finding) {
                 throw ValidationException::withMessages([
-                    'iso27001_audit_finding_id' => 'The selected audit finding is not available in this organization.',
+                    'iso27001_audit_finding_id' => __('iso27001.messages.finding_unavailable'),
                 ]);
             }
 
             if ($finding->iso27001_capa_id && $finding->iso27001_capa_id !== $capa?->id) {
                 throw ValidationException::withMessages([
-                    'iso27001_audit_finding_id' => 'This audit finding is already linked to an ISO/IEC 27001 CAPA.',
+                    'iso27001_audit_finding_id' => __('iso27001.messages.finding_linked'),
                 ]);
             }
         }
@@ -213,7 +213,7 @@ class Iso27001CapaService
 
             if (! $exists) {
                 throw ValidationException::withMessages([
-                    'iso27001_risk_id' => 'The selected risk record is not available in this organization.',
+                    'iso27001_risk_id' => __('iso27001.messages.risk_unavailable'),
                 ]);
             }
         }
@@ -228,11 +228,11 @@ class Iso27001CapaService
         $errors = [];
 
         if (blank($capa->description)) {
-            $errors['description'] = 'Description is required.';
+            $errors['description'] = __('iso27001.messages.description_required');
         }
 
         if ($capa->deadline === null) {
-            $errors['deadline'] = 'A deadline is required for an open CAPA.';
+            $errors['deadline'] = __('iso27001.messages.deadline_required');
         }
 
         if ($errors !== []) {

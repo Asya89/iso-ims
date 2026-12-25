@@ -35,9 +35,9 @@ class Iso22000RegisterTemplateCatalog
                 self::field('follow_up_date', 'Հետագա ստուգման ամսաթիվ', 'date', 12, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 13, false),
             ]),
-            self::template('CCP-THERMAL', 'Thermal Processing Monitoring Register', 'Ջերմային մշակման ԿԿԿ մոնիթորինգի գրանցամատյան', 'Configurable CCP monitoring template. Critical limits must be set and validated by the organization for the actual process. Example limits from a supplied record are not universal defaults.', 'Կրիտիկական սահմանները պետք է սահմանի և վավերացնի կազմակերպությունը իրական գործընթացի համար։', [
+            self::template('CCP-THERMAL', 'Thermal Processing Monitoring Register', 'Ջերմային մշակման հսկման կրիտիկական կետի (CCP) մոնիթորինգի գրանցամատյան', 'Configurable CCP monitoring template. Critical limits must be set and validated by the organization for the actual process. Example limits from a supplied record are not universal defaults.', 'Կրիտիկական սահմանները պետք է սահմանի և վավերացնի կազմակերպությունը իրական գործընթացի համար։', [
                 self::field('monitored_at', 'Ամսաթիվ և ժամ', 'datetime', 1),
-                self::field('ccp_number_name', 'ԿԿԿ համար և անվանում', 'text', 2),
+                self::field('ccp_number_name', 'Հսկման կրիտիկական կետի (CCP) համար և անվանում', 'text', 2),
                 self::field('controlled_hazard', 'Վերահսկվող վտանգ', 'text', 3),
                 self::field('critical_limits', 'Կրիտիկական սահմաններ', 'text', 4, true, [
                     'help_hy' => 'Սահմանեք կազմակերպության իրական գործընթացի վավերացված սահմանները։ Նախնական արժեք չի տրվում։',

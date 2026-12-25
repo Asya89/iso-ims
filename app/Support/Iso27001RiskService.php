@@ -103,13 +103,13 @@ class Iso27001RiskService
         $errors = [];
 
         foreach ([
-            'confidentiality_impact' => 'Confidentiality impact is required before submission.',
-            'integrity_impact' => 'Integrity impact is required before submission.',
-            'availability_impact' => 'Availability impact is required before submission.',
-            'likelihood' => 'Likelihood is required before submission.',
-            'consequence' => 'Consequence is required before submission.',
-            'existing_controls' => 'Existing controls are required before submission.',
-            'initial_risk' => 'Initial risk is required before submission.',
+            'confidentiality_impact' => __('iso27001.messages.confidentiality_required'),
+            'integrity_impact' => __('iso27001.messages.integrity_required'),
+            'availability_impact' => __('iso27001.messages.availability_required'),
+            'likelihood' => __('iso27001.messages.likelihood_required'),
+            'consequence' => __('iso27001.messages.consequence_required'),
+            'existing_controls' => __('iso27001.messages.existing_controls_required'),
+            'initial_risk' => __('iso27001.messages.initial_required'),
         ] as $field => $message) {
             $value = $risk->{$field};
             if ($value instanceof \BackedEnum) {
@@ -122,9 +122,9 @@ class Iso27001RiskService
 
         if ($status === RiskStatus::Reviewed) {
             foreach ([
-                'treatment_plan' => 'Treatment plan is required before review.',
-                'residual_risk' => 'Residual risk is required before review.',
-                'annex_a_references' => 'Annex A references are required before review.',
+                'treatment_plan' => __('iso27001.messages.treatment_required'),
+                'residual_risk' => __('iso27001.messages.residual_required'),
+                'annex_a_references' => __('iso27001.messages.annex_required'),
             ] as $field => $message) {
                 if (blank($risk->{$field})) {
                     $errors[$field] = $message;

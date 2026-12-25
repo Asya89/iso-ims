@@ -1,5 +1,6 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 
 type ScaleOption = { value: string; label: string };
@@ -17,6 +18,7 @@ type CriteriaProps = {
 };
 
 export default function Criteria({ organization, criteria, can }: CriteriaProps) {
+    const { t } = useI18n();
     const form = useForm({
         methodology_name: criteria.methodology_name,
         methodology_description: criteria.methodology_description ?? '',
@@ -32,18 +34,16 @@ export default function Criteria({ organization, criteria, can }: CriteriaProps)
 
     return (
         <AppLayout>
-            <Head title="ISO 22000 hazard criteria" />
+            <Head title={t('iso22000.hazards.criteria')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Hazard evaluation criteria</h1>
-                <p className="mt-2 text-sm text-slate-600">
-                    These scales belong only to ISO 22000. They do not classify hazards as CCP or OPRP.
-                </p>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso22000.hazards.criteria_title')}</h1>
+                <p className="mt-2 text-sm text-slate-600">{t('iso22000.hazards.criteria_help')}</p>
 
                 <form onSubmit={submit} className="mt-6 space-y-4">
                     <label className="block text-sm">
-                        <span className="text-slate-700">Methodology name</span>
+                        <span className="text-slate-700">{t('iso22000.hazards.methodology_name')}</span>
                         <input
                             value={form.data.methodology_name}
                             onChange={(event) => form.setData('methodology_name', event.target.value)}
@@ -52,7 +52,7 @@ export default function Criteria({ organization, criteria, can }: CriteriaProps)
                         />
                     </label>
                     <label className="block text-sm">
-                        <span className="text-slate-700">Methodology description</span>
+                        <span className="text-slate-700">{t('iso22000.hazards.methodology_description')}</span>
                         <textarea
                             value={form.data.methodology_description}
                             onChange={(event) => form.setData('methodology_description', event.target.value)}
@@ -62,19 +62,19 @@ export default function Criteria({ organization, criteria, can }: CriteriaProps)
                         />
                     </label>
                     <ScaleEditor
-                        title="Severity scale"
+                        title={t('iso22000.hazards.severity_scale')}
                         values={form.data.severity_scale}
                         disabled={!can.configure}
                         onChange={(severity_scale) => form.setData('severity_scale', severity_scale)}
                     />
                     <ScaleEditor
-                        title="Likelihood scale"
+                        title={t('iso22000.hazards.likelihood_scale')}
                         values={form.data.likelihood_scale}
                         disabled={!can.configure}
                         onChange={(likelihood_scale) => form.setData('likelihood_scale', likelihood_scale)}
                     />
                     <label className="block text-sm">
-                        <span className="text-slate-700">Evaluation guidance</span>
+                        <span className="text-slate-700">{t('iso22000.hazards.evaluation_guidance')}</span>
                         <textarea
                             value={form.data.evaluation_guidance}
                             onChange={(event) => form.setData('evaluation_guidance', event.target.value)}
@@ -86,11 +86,11 @@ export default function Criteria({ organization, criteria, can }: CriteriaProps)
                     <div className="flex flex-wrap gap-3">
                         {can.configure ? (
                             <button type="submit" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                                Save criteria
+                                {t('iso22000.hazards.save_criteria')}
                             </button>
                         ) : null}
                         <Link href="/iso-22000/hazards" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Back to hazards
+                            {t('iso22000.hazards.back')}
                         </Link>
                     </div>
                 </form>

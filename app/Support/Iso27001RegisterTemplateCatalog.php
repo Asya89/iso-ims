@@ -37,7 +37,7 @@ class Iso27001RegisterTemplateCatalog
                 self::field('review_date', 'Վերանայման ամսաթիվ', 'date', 11, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 12, false),
             ]),
-            self::template('ISMS-RISK', 'Information Security Risk Assessment and Treatment', 'Տեղեկատվական անվտանգության ռիսկերի գնահատում և մշակում', 'Configurable risk template. Treatment and Statement of Applicability references are organization-specific.', 'Կարգավորվող ռիսկերի ձևանմուշ։ Կիրառելիության հայտարարագիրը կազմակերպությանն է։', [
+            self::template('ISMS-RISK', 'Information Security Risk Assessment and Treatment', 'Տեղեկատվական անվտանգության ռիսկերի գնահատում և մշակում', 'Configurable risk template. Treatment and Statement of Applicability references are organization-specific.', 'Կարգավորվող ռիսկերի ձևանմուշ։ Կիրառելիության հայտարարությունը կազմակերպությանն է։', [
                 self::field('record_date', 'Ամսաթիվ', 'date', 1),
                 self::field('risk_id', 'Ռիսկի համար', 'text', 2),
                 self::field('asset_reference', 'Ակտիվ', 'text', 3),
@@ -58,7 +58,7 @@ class Iso27001RegisterTemplateCatalog
                     ],
                 ]),
                 self::field('treatment_plan', 'Մշակման պլան', 'text', 13, false),
-                self::field('soa_control_refs', 'Կիրառելիության հայտարարագրի հսկողություններ', 'text', 14, false),
+                self::field('soa_control_refs', 'Կիրառելիության հայտարարության վերահսկիչ միջոցներ', 'text', 14, false),
                 self::field('review_date', 'Վերանայման ամսաթիվ', 'date', 15, false),
                 self::field('outcome', 'Արդյունք', 'text', 16, false),
                 self::field('evidence_file', 'Կցված ֆայլ', 'file', 17, false),

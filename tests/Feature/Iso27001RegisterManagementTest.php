@@ -60,7 +60,7 @@ class Iso27001RegisterManagementTest extends TestCase
 
         $risk = Iso27001RegisterTemplate::query()->where('code', 'ISMS-RISK')->firstOrFail();
         $riskFields = collect($risk->currentVersion()?->schema['fields'] ?? []);
-        $this->assertSame('Կիրառելիության հայտարարագրի հսկողություններ', $riskFields->firstWhere('key', 'soa_control_refs')['label_hy']);
+        $this->assertSame('Կիրառելիության հայտարարության վերահսկիչ միջոցներ', $riskFields->firstWhere('key', 'soa_control_refs')['label_hy']);
         $this->assertTrue(Iso27001RegisterTemplate::query()->where('is_mandatory', true)->doesntExist());
     }
 

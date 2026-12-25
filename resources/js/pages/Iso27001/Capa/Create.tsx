@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import Form, { type CapaFormData } from '@/pages/Iso27001/Capa/Form';
 
@@ -20,6 +21,7 @@ type CreateProps = {
 };
 
 export default function Create({ organization, options, prefill }: CreateProps) {
+    const { t } = useI18n();
     const [data, setData] = useState<CapaFormData>({
         source: prefill?.source ?? options.sources[0] ?? 'other',
         iso27001_audit_finding_id: prefill?.iso27001_audit_finding_id ?? '',
@@ -51,11 +53,11 @@ export default function Create({ organization, options, prefill }: CreateProps) 
 
     return (
         <AppLayout>
-            <Head title="Register ISO/IEC 27001 CAPA" />
+            <Head title={t('iso27001.capa.register')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Register ISO/IEC 27001 nonconformity</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso27001.capa.new')}</h1>
 
                 <form
                     onSubmit={(event: FormEvent) => {
@@ -67,13 +69,13 @@ export default function Create({ organization, options, prefill }: CreateProps) 
                     <Form data={data} errors={errors} options={options} onChange={(field, value) => setData({ ...data, [field]: value })} />
                     <div className="flex flex-wrap gap-3">
                         <button type="submit" disabled={processing} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Save draft
+                            {t('ui.common.save_draft')}
                         </button>
                         <button type="button" disabled={processing} onClick={() => submit('open')} className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Register
+                            {t('iso27001.capa.register_submit')}
                         </button>
                         <Link href="/iso-27001/capa" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

@@ -23,6 +23,7 @@ use App\Models\Organization;
 use App\Models\Standard;
 use App\Models\User;
 use App\Support\CurrentOrganization;
+use App\Support\Iso22000AuditChecklistLocalizer;
 use App\Support\Iso22000AuditService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -375,8 +376,8 @@ class Iso22000AuditController extends Controller
             'checklist_items' => $audit->checklistItems->map(fn (Iso22000AuditChecklistItem $item) => [
                 'id' => $item->id,
                 'area' => $item->area->value,
-                'process_name' => $item->process_name,
-                'question' => $item->question,
+                'process_name' => Iso22000AuditChecklistLocalizer::processName($item->process_name),
+                'question' => Iso22000AuditChecklistLocalizer::question($item->question),
                 'result' => $item->result->value,
                 'evidence' => $item->evidence,
                 'notes' => $item->notes,
@@ -392,7 +393,7 @@ class Iso22000AuditController extends Controller
                 'follow_up' => $finding->follow_up,
                 'status' => $finding->status->value,
                 'iso22000_capa_id' => $finding->iso22000_capa_id,
-                'checklist_question' => $finding->checklistItem?->question,
+                'checklist_question' => Iso22000AuditChecklistLocalizer::question($finding->checklistItem?->question),
                 'checklist_area' => $finding->checklistItem?->area?->value,
             ]),
             'areas' => collect(AuditChecklistArea::cases())->map(fn (AuditChecklistArea $area) => $area->value),

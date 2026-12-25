@@ -15,8 +15,10 @@ use App\Models\User;
 use App\Support\CurrentOrganization;
 use App\Support\Iso27001RegisterExporter;
 use App\Support\Iso27001RegisterRecordService;
+use App\Support\Iso27001RegisterLocalizer;
 use App\Support\Iso27001RegisterSchema;
 use App\Support\Iso27001RegisterStorage;
+use App\Support\RegisterTemplateLocalizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -78,8 +80,9 @@ class Iso27001RegisterController extends Controller
                     'id' => $template->id,
                     'code' => $template->code,
                     'name' => $template->name,
-                    'name_hy' => $template->name_hy,
+                    'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $template->code, $template->name, $template->name_hy),
                     'description' => $template->description,
+                    'description_hy' => RegisterTemplateLocalizer::armenianDescription('iso27001', $template->code, $template->description, $template->description_hy),
                     'status' => $template->status->value,
                     'is_mandatory' => false,
                     'current_version' => $template->current_version,
@@ -116,13 +119,13 @@ class Iso27001RegisterController extends Controller
                 'id' => $template->id,
                 'code' => $template->code,
                 'name' => $template->name,
-                'name_hy' => $template->name_hy,
+                'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $template->code, $template->name, $template->name_hy),
                 'description' => $template->description,
-                'description_hy' => $template->description_hy,
+                'description_hy' => RegisterTemplateLocalizer::armenianDescription('iso27001', $template->code, $template->description, $template->description_hy),
                 'status' => $template->status->value,
                 'is_mandatory' => false,
                 'current_version' => $template->current_version,
-                'schema' => $schema->effectiveSchema($template, $organization),
+                'schema' => app(Iso27001RegisterLocalizer::class)->localize($schema->effectiveSchema($template, $organization)),
             ],
             'config' => [
                 'enabled' => $config->enabled,
@@ -171,8 +174,8 @@ class Iso27001RegisterController extends Controller
                 'id' => $template->id,
                 'code' => $template->code,
                 'name' => $template->name,
-                'name_hy' => $template->name_hy,
-                'schema' => $schema->effectiveSchema($template, $organization),
+                'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $template->code, $template->name, $template->name_hy),
+                'schema' => app(Iso27001RegisterLocalizer::class)->localize($schema->effectiveSchema($template, $organization)),
             ],
             'options' => $this->formOptions($organization),
         ]);
@@ -244,11 +247,12 @@ class Iso27001RegisterController extends Controller
                 'responsible_user_id' => $record->responsible_user_id,
                 'status' => $record->status->value,
                 'data' => $record->data,
-                'schema' => $record->schema_snapshot,
+                'schema' => app(Iso27001RegisterLocalizer::class)->localize($record->schema_snapshot ?? ['fields' => []]),
                 'template' => [
                     'id' => $record->template?->id,
                     'code' => $record->template?->code,
-                    'name_hy' => $record->template?->name_hy,
+                    'name' => $record->template?->name,
+                    'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $record->template?->code, $record->template?->name, $record->template?->name_hy),
                 ],
             ],
             'options' => $this->formOptions($organization),
@@ -402,7 +406,12 @@ class Iso27001RegisterController extends Controller
     private function filterOptions(Organization $organization): array
     {
         return [
-            'templates' => Iso27001RegisterTemplate::query()->orderBy('code')->get(['id', 'code', 'name_hy']),
+            'templates' => Iso27001RegisterTemplate::query()->orderBy('code')->get(['id', 'code', 'name', 'name_hy'])->map(fn (Iso27001RegisterTemplate $template) => [
+                'id' => $template->id,
+                'code' => $template->code,
+                'name' => $template->name,
+                'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $template->code, $template->name, $template->name_hy),
+            ]),
             'statuses' => collect(RegisterRecordStatus::cases())->map(fn (RegisterRecordStatus $status) => $status->value),
             'members' => $this->members($organization),
         ];
@@ -445,7 +454,9 @@ class Iso27001RegisterController extends Controller
             'id' => $record->id,
             'record_date' => $record->record_date?->toDateString(),
             'status' => $record->status->value,
-            'template' => $record->template?->name_hy,
+            'template' => RegisterTemplateLocalizer::name('iso27001', $record->template?->code, $record->template?->name, $record->template?->name_hy),
+            'template_name' => $record->template?->name,
+            'template_name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $record->template?->code, $record->template?->name, $record->template?->name_hy),
             'template_code' => $record->template?->code,
             'responsible_user' => $record->responsibleUser?->name,
             'revision' => $record->current_revision,
@@ -463,12 +474,12 @@ class Iso27001RegisterController extends Controller
             'status' => $record->status->value,
             'revision' => $record->current_revision,
             'retain_until' => $record->retain_until?->toDateString(),
-            'schema' => $record->schema_snapshot,
+            'schema' => app(Iso27001RegisterLocalizer::class)->localize($record->schema_snapshot ?? ['fields' => []]),
             'data' => $record->data,
             'template' => [
                 'code' => $record->template?->code,
                 'name' => $record->template?->name,
-                'name_hy' => $record->template?->name_hy,
+                'name_hy' => RegisterTemplateLocalizer::armenianName('iso27001', $record->template?->code, $record->template?->name, $record->template?->name_hy),
                 'version' => $record->templateVersion?->version_number,
             ],
             'responsible_user' => $record->responsibleUser?->name,
@@ -476,7 +487,7 @@ class Iso27001RegisterController extends Controller
             'confirmation' => $record->confirmed_at ? [
                 'by' => $record->confirmer?->name,
                 'at' => $record->confirmed_at?->toDayDateTimeString(),
-                'notice' => 'Authenticated confirmation is not a legally valid electronic signature.',
+                'notice' => __('ui.common.not_signature'),
             ] : null,
             'attachments' => $record->attachments->map(fn (Iso27001RegisterRecordAttachment $attachment) => [
                 'id' => $attachment->id,

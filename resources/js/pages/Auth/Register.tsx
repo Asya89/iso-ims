@@ -1,8 +1,10 @@
 import { FormEvent } from 'react';
 import { Head, Link, useForm } from '@inertiajs/react';
+import { useI18n } from '@/i18n';
 import GuestLayout from '@/layouts/GuestLayout';
 
 export default function Register() {
+    const { t } = useI18n();
     const form = useForm({
         name: '',
         email: '',
@@ -17,17 +19,17 @@ export default function Register() {
     }
 
     return (
-        <GuestLayout title="Register">
-            <Head title="Register" />
+        <GuestLayout title={t('ui.auth.register')}>
+            <Head title={t('ui.auth.register')} />
 
             <form onSubmit={submit} className="space-y-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-                <h1 className="text-2xl font-semibold">Register</h1>
+                <h1 className="text-2xl font-semibold">{t('ui.auth.register')}</h1>
                 <p className="text-sm text-slate-600">
-                    Create your account and an organization where you are the owner.
+                    {t('ui.auth.register_intro')}
                 </p>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Name</span>
+                    <span className="text-slate-700">{t('ui.auth.name')}</span>
                     <input
                         value={form.data.name}
                         onChange={(event) => form.setData('name', event.target.value)}
@@ -39,7 +41,7 @@ export default function Register() {
                 </label>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Email</span>
+                    <span className="text-slate-700">{t('ui.auth.email')}</span>
                     <input
                         type="email"
                         value={form.data.email}
@@ -52,7 +54,7 @@ export default function Register() {
                 </label>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Organization</span>
+                    <span className="text-slate-700">{t('ui.auth.organization')}</span>
                     <input
                         value={form.data.organization_name}
                         onChange={(event) => form.setData('organization_name', event.target.value)}
@@ -65,7 +67,7 @@ export default function Register() {
                 </label>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Password</span>
+                    <span className="text-slate-700">{t('ui.auth.password')}</span>
                     <input
                         type="password"
                         value={form.data.password}
@@ -78,7 +80,7 @@ export default function Register() {
                 </label>
 
                 <label className="block text-sm">
-                    <span className="text-slate-700">Confirm password</span>
+                    <span className="text-slate-700">{t('ui.auth.confirm_password')}</span>
                     <input
                         type="password"
                         value={form.data.password_confirmation}
@@ -94,11 +96,11 @@ export default function Register() {
                     disabled={form.processing}
                     className="w-full rounded-md bg-teal-800 px-4 py-2 text-sm text-white disabled:opacity-60"
                 >
-                    Create account
+                    {t('ui.auth.create_account')}
                 </button>
 
                 <p className="text-sm text-slate-600">
-                    Already registered? <Link href="/login" className="text-teal-800">Log in</Link>
+                    {t('ui.auth.already_registered')} <Link href="/login" className="text-teal-800">{t('ui.auth.login')}</Link>
                 </p>
             </form>
         </GuestLayout>

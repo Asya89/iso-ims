@@ -1,5 +1,6 @@
 import { Head, Link, router } from '@inertiajs/react';
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/i18n';
 import AppLayout from '@/layouts/AppLayout';
 import Form, { type AuditFormData } from '@/pages/Iso27001/Audits/Form';
 
@@ -14,6 +15,7 @@ type EditProps = {
 };
 
 export default function Edit({ organization, audit, options }: EditProps) {
+    const { t } = useI18n();
     const [data, setData] = useState<AuditFormData>({
         iso27001_audit_program_id: audit.iso27001_audit_program_id ?? '',
         title: audit.title,
@@ -41,11 +43,11 @@ export default function Edit({ organization, audit, options }: EditProps) {
 
     return (
         <AppLayout>
-            <Head title="Edit ISO/IEC 27001 audit" />
+            <Head title={t('iso27001.audits.edit')} />
 
             <section className="border border-slate-200 bg-white px-6 py-6">
                 <p className="text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">{organization.name}</p>
-                <h1 className="mt-2 text-3xl font-semibold text-slate-900">Edit ISO/IEC 27001 audit plan</h1>
+                <h1 className="mt-2 text-3xl font-semibold text-slate-900">{t('iso27001.audits.edit_plan')}</h1>
 
                 <form onSubmit={submit} className="mt-6 space-y-4">
                     <Form
@@ -57,10 +59,10 @@ export default function Edit({ organization, audit, options }: EditProps) {
                     />
                     <div className="flex flex-wrap gap-3">
                         <button type="submit" disabled={processing} className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                            Save changes
+                            {t('ui.common.save_changes')}
                         </button>
                         <Link href={`/iso-27001/audits/${audit.id}`} className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
-                            Cancel
+                            {t('ui.common.cancel')}
                         </Link>
                     </div>
                 </form>

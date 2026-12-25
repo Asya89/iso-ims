@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link, usePage } from '@inertiajs/react';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 import type { SharedPageProps } from '@/types';
 
 type GuestLayoutProps = {
@@ -17,7 +18,10 @@ export default function GuestLayout({ children, title }: GuestLayoutProps) {
                     <Link href="/" className="text-lg font-semibold text-slate-900">
                         {name}
                     </Link>
-                    <p className="text-sm text-slate-500">{title}</p>
+                    <div className="flex items-center gap-3">
+                        <p className="text-sm text-slate-500">{title}</p>
+                        <LanguageSwitcher />
+                    </div>
                 </div>
             </header>
             <main className="mx-auto max-w-md px-6 py-10">{children}</main>
