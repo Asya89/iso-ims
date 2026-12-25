@@ -9,11 +9,6 @@ use Inertia\Response;
 
 class WorkspaceController extends Controller
 {
-    public function documents(Request $request, CurrentOrganization $currentOrganization): Response
-    {
-        return $this->placeholder($request, $currentOrganization, 'Documents', 'Documents', 'view');
-    }
-
     public function tasks(Request $request, CurrentOrganization $currentOrganization): Response
     {
         return $this->placeholder($request, $currentOrganization, 'Tasks', 'Tasks', 'view');

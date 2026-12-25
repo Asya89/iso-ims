@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Document;
 use App\Models\Organization;
 use App\Support\CurrentOrganization;
 use Illuminate\Http\Request;
@@ -61,6 +62,7 @@ class HandleInertiaRequests extends Middleware
                     'manageModules' => $user->can('manageModules', $currentOrganization),
                     'audit' => $user->can('audit', $currentOrganization),
                     'settings' => $user->can('viewSettings', $currentOrganization),
+                    'manageDocuments' => $user->can('create', [Document::class, $currentOrganization]),
                 ] : null,
                 'modules' => $currentOrganization
                     ? $currentOrganization->activeStandards()

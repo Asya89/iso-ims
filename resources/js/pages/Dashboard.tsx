@@ -93,12 +93,19 @@ export default function Dashboard({ organization, role, standards, stats, can }:
                     )}
                 </section>
 
-                <section className="grid gap-4 lg:grid-cols-3">
+                <section className="grid gap-4 lg:grid-cols-4">
                     <article className="border border-slate-200 bg-white px-5 py-5">
                         <h2 className="text-base font-semibold text-slate-900">Documents</h2>
-                        <p className="mt-2 text-sm text-slate-600">Document control is not available yet.</p>
+                        <p className="mt-2 text-sm text-slate-600">Controlled documents for this organization.</p>
                         <Link href="/documents" className="mt-4 inline-block text-sm text-teal-800">
                             View documents
+                        </Link>
+                    </article>
+                    <article className="border border-slate-200 bg-white px-5 py-5">
+                        <h2 className="text-base font-semibold text-slate-900">Registers</h2>
+                        <p className="mt-2 text-sm text-slate-600">Configurable ISO register records for active modules.</p>
+                        <Link href="/registers" className="mt-4 inline-block text-sm text-teal-800">
+                            View registers
                         </Link>
                     </article>
                     <article className="border border-slate-200 bg-white px-5 py-5">

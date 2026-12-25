@@ -26,11 +26,16 @@ export default function Show({ organization, standard }: ShowProps) {
                 <p className="mt-2 text-slate-600">{standard.title}</p>
                 {standard.description ? <p className="mt-4 text-sm text-slate-600">{standard.description}</p> : null}
                 <p className="mt-6 text-sm text-slate-500">
-                    This module is active for the current organization. Standard-specific registers are not available yet.
+                    This module is active for the current organization. Register templates for this standard are available when the module is active.
                 </p>
-                <Link href="/modules" className="mt-6 inline-block text-sm text-teal-800">
-                    Back to modules
-                </Link>
+                <div className="mt-6 flex flex-wrap gap-4">
+                    <Link href="/registers/templates" className="text-sm text-teal-800">
+                        View register templates
+                    </Link>
+                    <Link href="/modules" className="text-sm text-teal-800">
+                        Back to modules
+                    </Link>
+                </div>
             </section>
         </AppLayout>
     );

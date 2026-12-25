@@ -26,4 +26,14 @@ class Standard extends Model
             ->withPivot(['status', 'activated_at'])
             ->withTimestamps();
     }
+
+    public function documents(): BelongsToMany
+    {
+        return $this->belongsToMany(Document::class, 'document_standard')->withTimestamps();
+    }
+
+    public function registerTemplates(): HasMany
+    {
+        return $this->hasMany(RegisterTemplate::class);
+    }
 }

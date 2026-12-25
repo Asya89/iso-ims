@@ -21,6 +21,7 @@ export default function AppLayout({ children }: AppLayoutProps) {
         { href: '/dashboard', label: 'Dashboard' },
         { href: '/modules', label: 'ISO Modules' },
         { href: '/documents', label: 'Documents' },
+        { href: '/registers', label: 'Registers' },
         { href: '/tasks', label: 'Tasks' },
     ];
 

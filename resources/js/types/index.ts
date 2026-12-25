@@ -24,6 +24,7 @@ export type AuthPermissions = {
     manageModules: boolean;
     audit: boolean;
     settings: boolean;
+    manageDocuments: boolean;
 };
 
 export type SharedPageProps = {

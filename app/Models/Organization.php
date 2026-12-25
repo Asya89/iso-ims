@@ -33,6 +33,21 @@ class Organization extends Model
         return $this->hasMany(OrganizationMembership::class);
     }
 
+    public function documents(): HasMany
+    {
+        return $this->hasMany(Document::class);
+    }
+
+    public function registerRecords(): HasMany
+    {
+        return $this->hasMany(RegisterRecord::class);
+    }
+
+    public function registerTemplateConfigs(): HasMany
+    {
+        return $this->hasMany(OrganizationRegisterTemplate::class);
+    }
+
     public function activeMemberships(): HasMany
     {
         return $this->memberships()->where('status', MembershipStatus::Active);
