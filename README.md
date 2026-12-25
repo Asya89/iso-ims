@@ -16,49 +16,80 @@ This repository currently contains the project foundation only. ISO business mod
 - Backend: Laravel
 - Frontend: React + TypeScript
 - Integration: Inertia.js
-- Database: PostgreSQL
+- Database: PostgreSQL 16
 - ORM: Laravel Eloquent
 - Styling: Tailwind CSS
+- Local database runtime: Docker Compose
 
-## Requirements
+## Prerequisites
+
+Install these on each Linux development computer:
 
 - PHP 8.3 or newer
+- PHP extensions: `pdo_pgsql`, `pgsql`, `mbstring`, `xml`, `curl`, `zip`, `bcmath`, `intl`
 - Composer
 - Node.js and npm
-- PostgreSQL, when database features are used
-- PHP extensions: `pdo_pgsql` and `pgsql`
+- Docker Engine
+- Docker Compose plugin (`docker compose`)
 
-## Local setup
+Do not commit `.env`. Docker Compose reads database settings from the local `.env` file.
+
+## Clone the repository
+
+```bash
+git clone https://github.com/Asya89/iso-ims.git
+cd iso-ims
+```
+
+## Create the local environment file
 
 ```bash
 cp .env.example .env
 php artisan key:generate
-npm install
-npm run build
 ```
 
-Configure PostgreSQL credentials in `.env` using environment variables. Do not commit `.env`.
+## Set a local database password
+
+Edit `.env` and replace the placeholder password with a local-only value:
 
 ```env
 DB_CONNECTION=pgsql
 DB_HOST=127.0.0.1
-DB_PORT=5432
+DB_PORT=5433
 DB_DATABASE=iso_ims
-DB_USERNAME=iso_ims
-DB_PASSWORD=
+DB_USERNAME=iso_ims_user
+DB_PASSWORD=change_me
 ```
 
-Until PostgreSQL and `pdo_pgsql` are available, keep:
+Use the same `DB_*` values for Laravel and Docker Compose. Do not reuse this password in production.
 
-```env
-SESSION_DRIVER=file
-CACHE_STORE=file
-QUEUE_CONNECTION=sync
+## Start PostgreSQL with Docker Compose
+
+```bash
+docker compose up -d
+docker compose ps
 ```
 
-Do not run migrations until the PostgreSQL connection has been verified.
+PostgreSQL is published only on `127.0.0.1:5433`. The container still listens on `5432` internally. Data is stored in the named volume `iso_ims_pgdata`.
 
-## Run the application
+Host port `5433` avoids conflicts with other local PostgreSQL services that use `5432`.
+
+## Install dependencies
+
+```bash
+composer install
+npm install
+```
+
+## Run Laravel migrations
+
+Run migrations only after PostgreSQL is healthy:
+
+```bash
+php artisan migrate
+```
+
+## Start the development server
 
 ```bash
 composer run dev
@@ -72,6 +103,20 @@ Alternatively:
 php artisan serve
 npm run dev
 ```
+
+## Stop PostgreSQL without deleting data
+
+```bash
+docker compose stop
+```
+
+To start it again later:
+
+```bash
+docker compose start
+```
+
+Do not run `docker compose down -v` unless you intend to delete the local database volume.
 
 ## Tests
 

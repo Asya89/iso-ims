@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import AppLayout from '@/layouts/AppLayout';
 
 type HomeProps = {
@@ -12,15 +12,20 @@ export default function Home({ appName }: HomeProps) {
 
             <section className="rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
                 <p className="text-sm font-medium tracking-wide text-teal-800 uppercase">
-                    Project foundation
+                    Integrated Management System
                 </p>
                 <h2 className="mt-2 text-3xl font-semibold text-slate-900">{appName}</h2>
                 <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600">
-                    Integrated Management System and Compliance Automation Platform.
-                    This application is structured for multiple organizations, ISO
-                    standards, shared modules, role-based access control, and future
-                    API integrations.
+                    Sign in to select an organization and work within your assigned role.
                 </p>
+                <div className="mt-6 flex gap-3">
+                    <Link href="/login" className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
+                        Log in
+                    </Link>
+                    <Link href="/register" className="rounded-md border border-slate-300 px-4 py-2 text-sm text-slate-700">
+                        Register
+                    </Link>
+                </div>
             </section>
         </AppLayout>
     );

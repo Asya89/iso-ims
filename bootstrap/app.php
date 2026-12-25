@@ -1,5 +1,8 @@
 <?php
 
+use App\Http\Middleware\EnsureActiveMembership;
+use App\Http\Middleware\EnsureActiveModule;
+use App\Http\Middleware\EnsureCurrentOrganization;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             HandleInertiaRequests::class,
+        ]);
+
+        $middleware->alias([
+            'organization' => EnsureCurrentOrganization::class,
+            'organization.member' => EnsureActiveMembership::class,
+            'module.active' => EnsureActiveModule::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

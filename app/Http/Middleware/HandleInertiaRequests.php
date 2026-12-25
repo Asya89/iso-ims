@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Organization;
+use App\Support\CurrentOrganization;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,9 +37,46 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $currentOrganization = app(CurrentOrganization::class)->get($user);
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
+            'auth' => [
+                'user' => $user ? [
+                    'id' => $user->id,
+                    'name' => $user->name,
+                    'email' => $user->email,
+                ] : null,
+                'organization' => $currentOrganization ? [
+                    'id' => $currentOrganization->id,
+                    'name' => $currentOrganization->name,
+                    'slug' => $currentOrganization->slug,
+                ] : null,
+                'role' => $currentOrganization ? $user?->roleIn($currentOrganization)?->value : null,
+                'modules' => $currentOrganization
+                    ? $currentOrganization->activeStandards()
+                        ->orderBy('name')
+                        ->get(['standards.id', 'standards.code', 'standards.name', 'standards.title'])
+                        ->map(fn ($standard) => [
+                            'id' => $standard->id,
+                            'code' => $standard->code,
+                            'name' => $standard->name,
+                            'title' => $standard->title,
+                        ])
+                    : [],
+                'organizations' => $user
+                    ? $user->activeOrganizations()
+                        ->orderBy('name')
+                        ->get()
+                        ->map(fn (Organization $organization) => [
+                            'id' => $organization->id,
+                            'name' => $organization->name,
+                            'role' => $organization->pivot->role,
+                        ])
+                    : [],
+            ],
         ];
     }
 }

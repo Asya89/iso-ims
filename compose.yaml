@@ -1,0 +1,23 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: iso-ims-postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5433:5432"
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-iso_ims}
+      POSTGRES_USER: ${DB_USERNAME:-iso_ims_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - iso_ims_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+volumes:
+  iso_ims_pgdata:
+    name: iso_ims_pgdata
